@@ -26,7 +26,17 @@ AZURE_REGION = os.getenv('AZURE_REGION')
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-3zibbwj&l%j)_dh%+*tr*xvx^uun)z3=bcq35ps#d7p%ktvzgz')
+# Required: set SECRET_KEY in the environment or in be/.env. There is no
+# fallback, so a missing key fails at startup instead of silently using a
+# value that is published in this repository.
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "SECRET_KEY environment variable is not set. Generate one with: "
+        "python -c 'from django.core.management.utils import "
+        "get_random_secret_key; print(get_random_secret_key())'"
+    )
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False 

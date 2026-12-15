@@ -20,6 +20,7 @@ MYSQLUSER=root
 MYSQLPASSWORD=YOUR_PASSWORD
 MYSQLDATABASE=YOUR_DATABASE_NAME
 MYSQLPORT=YOUR_PORT
+SECRET_KEY=YOUR_DJANGO_SECRET_KEY  # required, the app will not start without it
 ```
 
 Additionally, the application uses **Azure Speech-to-Text** and **Gemini** services. To authenticate these services, add your respective API keys to the `.env` file:
