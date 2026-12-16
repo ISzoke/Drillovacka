@@ -93,3 +93,21 @@ Accessed 2026-12-16 unless noted.
 - H-mat (advocate) summary of ČŠI TIMSS 2023 Hejný figures: https://www.h-mat.cz/aktualne/2024/csi-timss
 - ČTK, "Hejného metoda je ve školách 50 let, používá ji pětina škol" (25 May 2026): https://www.ceskenoviny.cz/zpravy/2829918
 - J. Bečvář (MFF UK), critical presentation on the Hejný method (13 Jun 2019): https://www.karlin.mff.cuni.cz/~becvar/HEJNY.pdf
+
+## International compatibility (USA, Asia, EU)
+- Common Core "required fluencies" K-8 (summary table): https://www.nwesd.org/wp-content/uploads/2017/12/ccssfluencies.pdf
+- Florida B.E.S.T. fluency progression (non-CCSS US state example): https://cdn.fldoe.org/file/7576/BESTMathFluency.pdf
+- Singapore MOE, 2021 Primary Mathematics Syllabus P1–P6: https://chuachukangpri.moe.edu.sg/files/2021_Primary_Mathematics_Syllabus_P1_to_P6.pdf
+- TIMSS 2015 encyclopedia, Singapore curriculum: https://timssandpirls.bc.edu/timss2015/encyclopedia/countries/singapore/the-mathematics-curriculum-in-primary-and-lower-secondary-grades/
+- Isoda, M. (ed.), Elementary School Teaching Guide for the Japanese Course of Study: Mathematics (CRICED, Univ. of Tsukuba, 2010):
+  https://www.criced.tsukuba.ac.jp/math/apec/ICME12/Lesson_Study_set/ElementarySchoolTeachingGuide-Mathmatics-JP-EN.pdf
+- China Research Collective, "What Math Do They Learn in School in China?" (Oct 2026; secondary source, unverified):
+  https://chinaresearchcollective.substack.com/p/what-math-do-they-learn-in-school
+- TIMSS 2019 encyclopedia, Republic of Korea: https://timssandpirls.bc.edu/timss2019/encyclopedia/pdf/Rep%20of%20Korea.pdf
+- Niedersächsisches Kultusministerium, Kerncurriculum Mathematik Grundschule (Anhörfassung 24.10.2024):
+  https://www.mk.niedersachsen.de/download/211766/KC_Mathematik_fuer_die_Grundschule.pdf
+- Götze, D. & Selter, C., PIKAS/DZLM, Handreichung arithmetische Basiskompetenzen (Sept 2024):
+  https://pikas.dzlm.de/pikasfiles/uploads/Dokumente/buch/handreichung-arithmetische-basiskompetenzen.pdf
+- KMK Bildungsstandards Mathematik (ESA/MSA, 2022): https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf
+- France, new cycle 1–2 programmes (JO 25 Oct 2024, from Sept 2025): https://www.education.gouv.fr/de-nouveaux-programmes-de-francais-et-de-mathematiques-pour-les-eleves-de-la-maternelle-au-ce2-462321
+- Eurydice (2011), Mathematics Education in Europe: Common Challenges and National Policies: https://edudoc.ch/record/100144/files/132EN.pdf

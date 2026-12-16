@@ -2,9 +2,14 @@
 
 Status: draft, 2026-12-16. Sources with links are in [`sources.md`](sources.md).
 
-**Focus (decided 2026-12-16): the Czech curriculum.** Slovak material below is kept but parked.
-The Czech vs. England comparison, including evidence on Czech performance and the Hejný method, is in
-[`cz-vs-england.md`](cz-vs-england.md).
+**Goal (Igi, 2026-12-16): Aritmation is a fluency app, and the skill set must work across CZ, SK, England
+and ideally the whole EU.** Czech is the primary curriculum.
+
+- [`cz-vs-england.md`](cz-vs-england.md): Czech vs. England 2028, with evidence on Czech performance and
+  the Hejný method.
+- [`international-compatibility.md`](international-compatibility.md) and [`placement.yaml`](placement.yaml):
+  how the tree fits the EU, USA and East Asia, per-country placement of the core fluency skills, and the
+  notation profile.
 
 ## Short answer: is there an accessible, detailed definition per country?
 

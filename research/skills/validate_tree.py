@@ -98,6 +98,19 @@ def main():
     for k in leaves:
         visit(k, [])
 
+    regions_ok = {"cz", "sk", "en", "us", "sg", "jp", "cn", "kr", "de", "fr", "pl"}
+    for k, n in by_key.items():
+        for r in n.get("regions", []) or []:
+            if r not in regions_ok:
+                errors.append(f"{k}: unknown region {r}")
+    placement_file = ROOT / "research/curriculum/placement.yaml"
+    if placement_file.exists():
+        placement = yaml.safe_load(placement_file.read_text(encoding="utf-8")).get("placement", {})
+        for k in placement:
+            if k not in leaves:
+                errors.append(f"placement.yaml: {k} is not a leaf skill")
+        print(f"leaves with per-country placement: {len(placement)}")
+
     mapped = set(tree.get("legacy_collections", []))
     for n in nodes:
         mapped.update(n.get("legacy", []) or [])

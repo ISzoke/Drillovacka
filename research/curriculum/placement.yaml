@@ -1,0 +1,76 @@
+# When is each core FLUENCY skill expected to be fluent, by country?
+# Draft 2026-12-16. Analysis: research/curriculum/international-compatibility.md
+#
+# Value = the school year by whose END the skill is expected to be fluent (or is the main focus),
+# in the country's OWN numbering. A "~" prefix means an estimate from typical textbooks or general
+# knowledge, not read from the cited document. "-" means not expected in compulsory primary/lower-secondary
+# maths, or not found.
+#
+# Age alignment (all start grade 1 the year the child turns 7, except England):
+#   cz, sk, us, sg (P1), jp, cn, kr, de: grade N  ≈ age N+6 → N+7
+#   en (England): Year N ≈ CZ grade N-1 (children start Year 1 the year they turn 6)
+# So "en: Y4" and "cz: 3" are the same age.
+countries:
+  cz: {name: Czechia, source: "typical textbook sequence; RVP ZV 2025 checkpoints at 5 and 9", confidence: medium}
+  en: {name: England, source: "draft NC 2028 (NCETM comparison docs, third-party year summary) + NC 2014 / DfE 2020 RtP", confidence: medium}
+  us: {name: USA (Common Core), source: "CCSSM standards; 'required fluencies' K-8 list", confidence: high}
+  sg: {name: Singapore, source: "MOE Primary Mathematics Syllabus 2021 (P1-P6)", confidence: high}
+  jp: {name: Japan, source: "Course of Study 2008 teaching guide (Isoda ed.); the 2017 CoS keeps the arithmetic sequence", confidence: medium}
+  cn: {name: China, source: "2022 compulsory-education standard as summarised by a secondary source; not verified against the Chinese text", confidence: low}
+  de: {name: Germany (Lower Saxony), source: "Kerncurriculum Mathematik Grundschule, Anhörfassung 2024; Länder differ", confidence: medium}
+
+placement:
+  # --- facts (add/sub) ---
+  add.within_10.add:            {cz: 1, en: Y1,  us: 1,  sg: P1, jp: 1,  cn: 1,  de: 2}
+  add.within_10.sub:            {cz: 1, en: Y1,  us: 1,  sg: P1, jp: 1,  cn: 1,  de: 2}
+  add.within_20.bridge_10.add:  {cz: 2, en: Y3,  us: 2,  sg: P1, jp: 1,  cn: 1,  de: 2}
+  add.within_20.bridge_10.sub:  {cz: 2, en: Y3,  us: 2,  sg: P1, jp: 1,  cn: 1,  de: 2}
+  add.within_100.bridge_10:     {cz: 2, en: Y2,  us: 2,  sg: P2, jp: 2,  cn: 1,  de: 2}
+  add.within_100.complement:    {cz: 3, en: Y3,  us: "~2", sg: "~P2", jp: "~2", cn: "~2", de: "~2"}
+  mul.tables.doubles_halves:    {cz: "~2", en: Y2, us: "~2", sg: "~P2", jp: "~2", cn: "~2", de: 2}
+  # --- written add/sub ---
+  add.written.add:              {cz: 3, en: Y3,  us: 4,  sg: P2, jp: "~3", cn: "~3", de: 4}
+  add.written.sub:              {cz: 3, en: Y3,  us: 4,  sg: P2, jp: "~3", cn: "~3", de: 4}
+  # --- times tables ---
+  mul.tables.x2_x5_x10:         {cz: 2, en: Y2,  us: 3,  sg: P2, jp: 2,  cn: 2,  de: 2}
+  mul.tables.x3_x4:             {cz: 3, en: Y3,  us: 3,  sg: P2, jp: 2,  cn: 2,  de: 4}
+  mul.tables.x6_x8:             {cz: 3, en: Y4,  us: 3,  sg: P3, jp: 2,  cn: 2,  de: 4}
+  mul.tables.x7_x9:             {cz: 3, en: Y4,  us: 3,  sg: P3, jp: 2,  cn: 2,  de: 4}
+  mul.tables.all:               {cz: 3, en: Y4,  us: 3,  sg: P3, jp: 2,  cn: 2,  de: 4}
+  mul.tables.x11_x12:           {cz: "-", en: Y4, us: "-", sg: "-", jp: "-", cn: "-", de: "-"}
+  mul.div_facts.easy:           {cz: 3, en: Y3,  us: 3,  sg: P2, jp: 3,  cn: 2,  de: 4}
+  mul.div_facts.hard:           {cz: 3, en: Y4,  us: 3,  sg: P3, jp: 3,  cn: 2,  de: 4}
+  mul.extended.by_10_100:       {cz: 4, en: Y4,  us: 5,  sg: P5, jp: "~4", cn: "~4", de: "~4"}
+  # --- written multiplication / division ---
+  mul.extended.written_by_1digit:      {cz: 4, en: Y4, us: 4, sg: P3, jp: 3, cn: 3, de: 4}
+  mul.extended.written_by_2digit:      {cz: 5, en: Y5, us: 5, sg: P4, jp: 3, cn: 4, de: 4}
+  mul.extended.written_div_by_1digit:  {cz: 4, en: Y5, us: 4, sg: P3, jp: 3, cn: 3, de: "~5"}
+  mul.extended.written_div_by_2digit:  {cz: 5, en: Y6, us: 6, sg: "-", jp: 4, cn: 4, de: "~5"}
+  mul.order_of_operations.brackets:    {cz: 5, en: Y6, us: 5, sg: P5, jp: 4, cn: "~4", de: "~5"}
+  # --- fractions, decimals, percent ---
+  frac.fraction.add_sub_like:   {cz: "~5", en: Y4, us: 4, sg: P2, jp: 4, cn: "~3", de: "~6"}
+  frac.fraction.add_sub_unlike: {cz: 7, en: Y6, us: 5, sg: P4, jp: 5, cn: "~5", de: "~6"}
+  frac.fraction.multiply:       {cz: 7, en: Y7, us: 5, sg: P5, jp: 6, cn: "~6", de: "~6"}
+  frac.fraction.divide:         {cz: 7, en: Y7, us: 6, sg: P6, jp: 6, cn: "~6", de: "~6"}
+  frac.decimal.add_sub:         {cz: 6, en: Y5, us: 6, sg: P4, jp: 4, cn: "~4", de: "~6"}
+  frac.decimal.mul_div:         {cz: 6, en: Y6, us: 6, sg: P6, jp: 5, cn: "~5", de: "~6"}
+  frac.percent.of_quantity:     {cz: 7, en: Y6, us: 6, sg: P5, jp: 5, cn: "~6", de: "~7"}
+  frac.percent.equivalents:     {cz: "~7", en: Y7, us: "~6", sg: P6, jp: "~5", cn: "~6", de: "~7"}
+  # --- integers, algebra, powers ---
+  num.integers.add_sub:         {cz: 7, en: Y7, us: 7, sg: "-", jp: 7, cn: 7, de: "~6"}
+  alg.equation.one_step:        {cz: "~6", en: Y7, us: 6, sg: P6, jp: 6, cn: "~5", de: "~6"}
+  alg.equation.two_step:        {cz: 8, en: Y8, us: 7, sg: P6, jp: 7, cn: 7, de: "~7"}
+  pow.square_root:              {cz: 8, en: "~Y8", us: 8, sg: "-", jp: "~9", cn: "~8", de: "~9"}
+  # --- measurement (metric conversions; customary only in the US) ---
+  meas.length.convert_basic:    {cz: 3, en: Y4, us: 4, sg: "~P2", jp: 2, cn: "~2", de: 4}
+  meas.customary.convert:       {cz: "-", en: "-", us: 4, sg: "-", jp: "-", cn: "-", de: "-"}
+
+# Fluency SPEED benchmarks found in national documents (for comparison with fluency_target_s in the tree)
+speed_benchmarks:
+  en: "Multiplication tables check, end of Y4: 25 items, 6 s each (12x12)."
+  cn: "Oral calculation, end of grade 1: add/sub within 20 at 8-10 items/min (~6-7 s); end of grade 2: table facts 8-10/min. (secondary source)"
+  us: "'Know from memory' all sums of two one-digit numbers by end of grade 2, all one-digit products by end of grade 3; no timing in the standard."
+  de: "Kleines Einspluseins 'gedächtnismäßig abrufbar' by end of class 2; whole Einmaleins by end of class 4 (Lower Saxony); no timing."
+  sg: "Mental calculation within the tables by P3; no timing in the syllabus."
+  jp: "Repeated practice to 'firmly establish' calculation in grades 1-4; ku-ku recited by end of grade 2; no timing in the CoS."
+  cz: "No national fluency target or timing."

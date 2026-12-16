@@ -8,7 +8,7 @@
 # - kind: strand (top level) > topic > skill (leaf = what an exercise is tagged with and mastery is tracked on).
 #   A topic may contain sub-topics. Only leaves (`skill`) are directly taggable on exercises;
 #   mastery for topics/strands is rolled up from leaves.
-# - grades: typical SK/CZ ZŠ grade(s) in which the leaf is drilled (1–9). Both systems are 9-year, so one list.
+# - grades: typical CZ (and SK) ZŠ grade(s) in which the leaf is drilled (1–9).
 #   Drill continues later as review; this is "first focus", not "only".
 # - prereq: keys of leaves that should be mostly mastered first (edges of a DAG, not the tree).
 # - curr: curriculum references
@@ -19,6 +19,10 @@
 # - legacy: names of skills that exist in the production DB today (be/api/management/commands/setup_grade*_skills.py)
 #   that map onto this leaf. Used by the migration in data-model.md.
 # - Process / learning skills live in a separate root (`proc`) and are tagged as secondary tags.
+# - regions: optional list of country codes (cz, sk, en, us, sg, jp, cn, de) when a node is ONLY relevant
+#   there (e.g. tables 11–12 in England, US customary units). Omitted = universal.
+# - `grades` is the typical CZECH grade. Per-country placement ("fluent by end of which year") for the
+#   core fluency leaves is in research/curriculum/placement.yaml.
 # - Optional pedagogical fields on leaves (filled for a sample of leaves so far; see
 #   research/pedagogy/08-implications-for-aritmation.md §8.8 for the evidence behind them):
 #     knowledge_type: fact_retrieval | procedural | conceptual | strategic | problem_solving
@@ -140,11 +144,13 @@ roots:
     # Tables are split by factor family in the order recommended by fact-fluency research
     # (derived-fact strategies: ×2 → ×10 → ×5 → ×4,×8 (doubling) → ×3,×6 → ×9 → ×7).
     children:
+    - {key: mul.tables.doubles_halves, kind: skill, grades: [2], prereq: [add.within_20.bridge_10.add], name: {sk: "Zdvojnásobenie a polovica", cs: "Zdvojnásobení a polovina", en: "Doubles and halves"}, curr: {ccss: [2.OA.C.3], en: [Y2]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [doubles]}
     - {key: mul.tables.x2_x5_x10, kind: skill, grades: [2, 3], prereq: [num.count.skip], name: {sk: "Násobilka 2, 5, 10", cs: "Násobilka 2, 5, 10", en: "Tables 2, 5, 10"}, legacy: ["Malá násobilka I (do 5×5)"], curr: {sk: [SK23-C1-CIS-3], ccss: [2.OA.C.4, 3.OA.C.7], en: [Y3 3NF-2]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [skip_count, doubling]}
     - {key: mul.tables.x3_x4, kind: skill, grades: [3], prereq: [mul.tables.x2_x5_x10], name: {sk: "Násobilka 3, 4", cs: "Násobilka 3, 4", en: "Tables 3, 4"}, legacy: ["Malá násobilka I (do 5×5)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y3 3NF-2]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [double_double_for_x4, x2_plus_one_group_for_x3]}
     - {key: mul.tables.x6_x8, kind: skill, grades: [3], prereq: [mul.tables.x3_x4], name: {sk: "Násobilka 6, 8", cs: "Násobilka 6, 8", en: "Tables 6, 8"}, legacy: ["Malá násobilka II (do 10×10)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [x5_bridge, double_x3_for_x6, double_x4_for_x8], confusable_with: [mul.tables.x7_x9]}
     - {key: mul.tables.x7_x9, kind: skill, grades: [3], prereq: [mul.tables.x6_x8], name: {sk: "Násobilka 7, 9", cs: "Násobilka 7, 9", en: "Tables 7, 9"}, legacy: ["Malá násobilka II (do 10×10)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [x10_minus_one_group_for_x9, x5_bridge], confusable_with: [mul.tables.x6_x8], misconceptions: [{id: neighbour_fact, example: "7 × 8 = 54"}]}
     - {key: mul.tables.all, kind: skill, grades: [3, 4], prereq: [mul.tables.x7_x9], name: {sk: "Celá malá násobilka (zmiešane)", cs: "Celá malá násobilka (smíšeně)", en: "All times tables (mixed)"}, legacy: ["Násobilka do 10×10"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1, Y5 5NF-1]}}
+    - {key: mul.tables.x11_x12, kind: skill, grades: [4], regions: [en], prereq: [mul.tables.all], name: {sk: "Násobilka 11 a 12", cs: "Násobilka 11 a 12", en: "Tables 11 and 12"}, curr: {en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [x10_plus_one_group, x10_plus_two_groups]}
   - key: mul.div_facts
     kind: topic
     name: {sk: "Delenie v obore násobilky", cs: "Dělení v oboru násobilky", en: "Division facts"}
@@ -203,6 +209,7 @@ roots:
     name: {sk: "Percentá", cs: "Procenta", en: "Percentages"}
     children:
     - {key: frac.percent.of_quantity, kind: skill, grades: [7], prereq: [frac.decimal.mul_div, frac.fraction.of_quantity], name: {sk: "Percentá z čísla (časť)", cs: "Procenta z čísla (procentová část)", en: "Percentage of a quantity"}, legacy: ["Percenta"], curr: {cz: [MAT-MAT-001-ZV9-003, MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [6.RP.A.3c], en: [Y6]}}
+    - {key: frac.percent.equivalents, kind: skill, grades: [7], prereq: [frac.decimal.convert_fraction], name: {sk: "Bežné zlomky, desatinné čísla a percentá (1/2 = 0,5 = 50 %)", cs: "Běžné zlomky, desetinná čísla a procenta (1/2 = 0,5 = 50 %)", en: "Key fraction–decimal–percent equivalents"}, curr: {cz: [MAT-MAT-001-ZV9-003], ccss: [6.RP.A.3c], en: [Y6, KS3]}, knowledge_type: fact_retrieval, fluency_target_s: 4}
     - {key: frac.percent.find_base_rate, kind: skill, grades: [7], prereq: [frac.percent.of_quantity, alg.ratio.direct], name: {sk: "Výpočet základu a počtu percent", cs: "Výpočet základu a počtu procent", en: "Find the whole / the rate"}, legacy: ["Percenta"], curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [6.RP.A.3c, 7.RP.A.3]}}
     - {key: frac.percent.change_interest, kind: skill, grades: [8, 9], prereq: [frac.percent.find_base_rate], name: {sk: "Zľavy, zdraženie, jednoduché úrokovanie", cs: "Slevy, zdražení, jednoduché úrokování", en: "Percent change and simple interest"}, curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [7.RP.A.3]}}
 
@@ -295,6 +302,13 @@ roots:
     name: {sk: "Peniaze", cs: "Peníze", en: "Money"}
     children:
     - {key: meas.money.calc, kind: skill, grades: [1, 2, 3], prereq: [add.within_100.no_bridge], name: {sk: "Počítanie s peniazmi", cs: "Počítání s penězi", en: "Money calculations"}, curr: {sk: [SK23-C1-ZAV-2], ccss: [2.MD.C.8], en: [Y2, Y3]}}
+
+  - key: meas.customary
+    kind: topic
+    regions: [us]
+    name: {sk: "Imperiálne / americké jednotky", cs: "Imperiální / americké jednotky", en: "US customary units"}
+    children:
+    - {key: meas.customary.convert, kind: skill, grades: [4, 5], regions: [us], prereq: [mul.tables.all], name: {sk: "Prevody palce, stopy, yardy, unce, libry", cs: "Převody palce, stopy, yardy, unce, libry", en: "Customary conversions (in, ft, yd, oz, lb, cups)"}, curr: {ccss: [4.MD.A.1, 5.MD.A.1]}}
 
 # =====================================================================
 - key: geo
