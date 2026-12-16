@@ -1,0 +1,26 @@
+name: Bug
+description: Something is broken on aritmation.com or locally
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. 
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page or URL, role (student / teacher / admin / anonymous), language (sk / cs / en), browser or device.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs or screenshots

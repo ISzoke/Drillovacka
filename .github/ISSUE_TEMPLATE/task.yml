@@ -1,0 +1,23 @@
+name: Task / feature
+description: Something to build, change or clean up
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What and why
+      description: What should change, and why it matters (who benefits).
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A short checklist that tells us the task is finished.
+      value: |
+        - [ ] 
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Files, links, screenshots, open questions. Add "Blocked by #N" in the sidebar under Relationships if it depends on another issue.
