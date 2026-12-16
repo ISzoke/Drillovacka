@@ -1,0 +1,51 @@
+# Czechia — revised RVP ZV (2025), area "Matematika a její aplikace" (MAT)
+# Source: https://prohlednout.rvp.cz/zakladni-vzdelavani/vzdelavaci-oblasti/mat
+# Binding document: https://prohlednout.rvp.cz/documents/rvp-zv-zavazna-cast-2025.pdf (24. 6. 2025)
+# Status: schools may switch from 1. 9. 2025; mandatory from 1. 9. 2028 (grades 1 and 6),
+#         fully from 1. 9. 2032. Until then most schools still teach by the older RVP ZV
+#         (outcomes coded M-3-1-01, M-5-1-01, M-9-1-01 …), see README.md.
+# Codes are copied verbatim. Code pattern (inferred): MAT-MAT-<strand>-ZV<grade>-<seq>.
+# Outcome texts are verbatim Czech (official wording); `en` is our short paraphrase.
+framework: cz_rvp_zv_2025
+checkpoints: [5, 9]   # binding outcomes are set at the end of grade 5 and grade 9
+strands:
+  "001": {cs: Číslo a početní operace, en: Number and operations}
+  "002": {cs: Měření a výpočty, en: Measurement and calculation}
+  "003": {cs: Geometrie v rovině a v prostoru, en: Geometry in plane and space}
+  "004": {cs: Statistika a pravděpodobnost, en: Statistics and probability}
+  "005": {cs: Algebra, en: Algebra}
+outcomes:
+  # ---- end of grade 5 (1. stupeň) ----
+  - {code: MAT-MAT-001-ZV5-001, grade: 5, cs: "Řeší problémy s přirozenými čísly (včetně nuly) v kontextu reálných situací.", en: "Solves problems with natural numbers (incl. zero) in real contexts."}
+  - {code: MAT-MAT-001-ZV5-002, grade: 5, cs: "Modeluje a používá zlomky v praktických situacích.", en: "Models and uses fractions in practical situations."}
+  - {code: MAT-MAT-001-ZV5-003, grade: 5, cs: "Modeluje kladná desetinná čísla pomocí reálných situací.", en: "Models positive decimals through real situations."}
+  - {code: MAT-MAT-001-ZV5-004, grade: 5, cs: "Modeluje celá záporná čísla pomocí reálných situací.", en: "Models negative integers through real situations."}
+  - {code: MAT-MAT-002-ZV5-005, grade: 5, cs: "Využívá standardní jednotky délky k odhadu, měření a porovnávání, prostřednictvím manipulace zjišťuje obsah a objem.", en: "Uses standard length units to estimate/measure/compare; finds area and volume by manipulation."}
+  - {code: MAT-MAT-003-ZV5-006, grade: 5, cs: "Modeluje a rozpozná geometrické útvary.", en: "Models and recognises geometric shapes."}
+  - {code: MAT-MAT-003-ZV5-007, grade: 5, cs: "Orientuje se v rovině a v prostoru.", en: "Orients in plane and space."}
+  - {code: MAT-MAT-003-ZV5-008, grade: 5, cs: "Konstruuje geometrické útvary podle zadaných parametrů.", en: "Constructs shapes from given parameters."}
+  - {code: MAT-MAT-004-ZV5-009, grade: 5, cs: "Získává data, graficky je zaznamenává, grafický záznam dat čte a interpretuje.", en: "Collects, records, reads and interprets data graphically."}
+  - {code: MAT-MAT-004-ZV5-010, grade: 5, cs: "Experimentuje, eviduje a popisuje náhodné jevy.", en: "Experiments with and describes random events."}
+  - {code: MAT-MAT-004-ZV5-011, grade: 5, cs: "Vyhledá všechny prvky nebo skupiny prvků splňující dané podmínky.", en: "Finds all elements/groups meeting given conditions (combinatorics)."}
+  - {code: MAT-MAT-005-ZV5-012, grade: 5, cs: "Rozpozná, zdůvodní, doplní a tvoří pravidelnosti a řady čísel.", en: "Recognises, justifies, continues and creates patterns and number sequences."}
+  - {code: MAT-MAT-005-ZV5-013, grade: 5, cs: "Řeší jednoduché reálné problémy s využitím rovnosti a nerovnosti.", en: "Solves simple real problems using equality and inequality."}
+  # ---- end of grade 9 (2. stupeň) ----
+  - {code: MAT-MAT-001-ZV9-001, grade: 9, cs: "Řeší problémy se zlomky v kontextu reálných situací.", en: "Solves problems with fractions in real contexts."}
+  - {code: MAT-MAT-001-ZV9-002, grade: 9, cs: "Využívá k řešení problémů celá čísla a jejich vlastnosti.", en: "Uses integers and their properties (incl. divisibility) to solve problems."}
+  - {code: MAT-MAT-001-ZV9-003, grade: 9, cs: "Využívá k řešení problémů desetinná čísla, procenta, mocniny a odmocniny v kontextu reálných situací.", en: "Uses decimals, percentages, powers and roots in real contexts."}
+  - {code: MAT-MAT-002-ZV9-004, grade: 9, cs: "Využívá k odhadu, měření a porovnávání nestandardní a standardní jednotky délky, obsahu a objemu.", en: "Uses units of length, area and volume to estimate, measure, compare."}
+  - {code: MAT-MAT-002-ZV9-005, grade: 9, cs: "Využívá metrické vlastnosti útvarů k řešení problému v kontextu reálných situací.", en: "Uses metric properties of shapes (perimeter, area, volume, Pythagoras) in real contexts."}
+  - {code: MAT-MAT-002-ZV9-006, grade: 9, cs: "Řeší problémy s časovými údaji v kontextu reálných situací.", en: "Solves problems with time data."}
+  - {code: MAT-MAT-003-ZV9-007, grade: 9, cs: "Rozpozná geometrické útvary a využívá jejich vlastnosti k řešení problémů.", en: "Recognises shapes and uses their properties."}
+  - {code: MAT-MAT-003-ZV9-008, grade: 9, cs: "Skládá a rozkládá tělesa.", en: "Composes and decomposes solids."}
+  - {code: MAT-MAT-003-ZV9-009, grade: 9, cs: "Konstruuje množiny bodů daných vlastností.", en: "Constructs loci."}
+  - {code: MAT-MAT-003-ZV9-010, grade: 9, cs: "Popíše polohu objektů v rovině a v prostoru.", en: "Describes position of objects in plane and space."}
+  - {code: MAT-MAT-004-ZV9-011, grade: 9, cs: "Interpretuje a vytváří různě graficky prezentovaná data.", en: "Interprets and creates graphical data displays."}
+  - {code: MAT-MAT-004-ZV9-012, grade: 9, cs: "Vypočítá a interpretuje základní charakteristiky souboru dat.", en: "Computes and interprets basic statistics."}
+  - {code: MAT-MAT-004-ZV9-013, grade: 9, cs: "Určí pravděpodobnost jevu různými způsoby pro rozhodování v dané situaci.", en: "Determines probability of events in various ways."}
+  - {code: MAT-MAT-004-ZV9-014, grade: 9, cs: "Vyhledá všechny prvky nebo skupiny prvků, které splňují dané podmínky.", en: "Finds all elements/groups meeting conditions (combinatorics)."}
+  - {code: MAT-MAT-005-ZV9-015, grade: 9, cs: "Rozpozná, vyjádří, doplní a tvoří pravidelnosti a řady čísel.", en: "Recognises, expresses, continues and creates patterns and sequences."}
+  - {code: MAT-MAT-005-ZV9-016, grade: 9, cs: "Řeší reálné problémy pomocí poměru, úměry a procent.", en: "Solves real problems with ratio, proportion and percent."}
+  - {code: MAT-MAT-005-ZV9-017, grade: 9, cs: "Modeluje reálné problémy pomocí výrazů, upravuje je a vyhodnocuje.", en: "Models with expressions, simplifies and evaluates them."}
+  - {code: MAT-MAT-005-ZV9-018, grade: 9, cs: "Řeší reálné problémy pomocí rovnic a nerovnic.", en: "Solves real problems with equations and inequalities."}
+  - {code: MAT-MAT-005-ZV9-019, grade: 9, cs: "Řeší reálné problémy pomocí funkcí.", en: "Solves real problems with functions."}

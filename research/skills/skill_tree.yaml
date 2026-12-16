@@ -1,0 +1,392 @@
+# Aritmation skill tree — DRAFT v0.1 (2026-12-16)
+# Design and rationale: research/skills/README.md · data model: research/skills/data-model.md
+#
+# Rules
+# - `key` is a stable, language-neutral slug: <strand>.<topic>.<skill>[.<variant>] (lowercase, snake_case).
+#   It never changes once used; names are translations and may change freely.
+#   Frontend i18n key = `skills.<key>` (e.g. skills.add.within_20.bridge_10).
+# - kind: strand (top level) > topic > skill (leaf = what an exercise is tagged with and mastery is tracked on).
+#   A topic may contain sub-topics. Only leaves (`skill`) are directly taggable on exercises;
+#   mastery for topics/strands is rolled up from leaves.
+# - grades: typical SK/CZ ZŠ grade(s) in which the leaf is drilled (1–9). Both systems are 9-year, so one list.
+#   Drill continues later as review; this is "first focus", not "only".
+# - prereq: keys of leaves that should be mostly mastered first (edges of a DAG, not the tree).
+# - curr: curriculum references
+#     cz:   revised RVP ZV 2025 outcome codes (verbatim, research/curriculum/cz_rvp_zv_2025_mat.yaml)
+#     sk:   our ids for ŠVP 2023 sub-areas (research/curriculum/sk_svp_2023_mat.yaml)
+#     ccss: US Common Core codes      } assigned from domain knowledge — see "verification" in
+#     en:   England (year + RtP code) } research/curriculum/README.md before relying on them
+# - legacy: names of skills that exist in the production DB today (be/api/management/commands/setup_grade*_skills.py)
+#   that map onto this leaf. Used by the migration in data-model.md.
+# - Process / learning skills live in a separate root (`proc`) and are tagged as secondary tags.
+# - Optional pedagogical fields on leaves (filled for a sample of leaves so far; see
+#   research/pedagogy/08-implications-for-aritmation.md §8.8 for the evidence behind them):
+#     knowledge_type: fact_retrieval | procedural | conceptual | strategic | problem_solving
+#     fluency_target_s: median response time (seconds) that counts as fluent; omit = not timed
+#     strategy: recommended mental strategies (ids, translated in FE like skill names)
+#     confusable_with: leaves that should be interleaved with this one in practice
+#     misconceptions: typical wrong answers -> lets the answer checker label WHY an answer was wrong
+
+version: "0.1"
+
+# Existing DB "skills" that are really mixed-review collections, not skills. They become Tasks
+# whose examples are tagged with their real leaves (see data-model.md, migration step 3).
+legacy_collections:
+  - "Testovanie 9 - Priklady"
+  - "Testovanie 9 - Slovne ulohy"
+
+roots:
+
+# =====================================================================
+- key: num
+  kind: strand
+  name: {sk: "Čísla a číselné obory", cs: "Čísla a číselné obory", en: "Numbers and place value"}
+  children:
+  - key: num.count
+    kind: topic
+    name: {sk: "Počítanie a číselný rad", cs: "Počítání a číselná řada", en: "Counting and number sequence"}
+    children:
+    - {key: num.count.within_20, kind: skill, grades: [1], name: {sk: "Číselný rad do 20 (predchodca, nasledovník)", cs: "Číselná řada do 20", en: "Number sequence to 20"}, curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-1], ccss: [K.CC.A.2, 1.NBT.A.1], en: [Y1 1NPV-1]}}
+    - {key: num.count.within_100, kind: skill, grades: [1, 2], prereq: [num.count.within_20], name: {sk: "Číselný rad do 100", cs: "Číselná řada do 100", en: "Number sequence to 100"}, curr: {sk: [SK23-C1-CIS-1], ccss: [1.NBT.A.1], en: [Y2 2NPV-1]}}
+    - {key: num.count.skip, kind: skill, grades: [2, 3], prereq: [num.count.within_100], name: {sk: "Počítanie po 2, 5, 10, 100", cs: "Počítání po 2, 5, 10, 100", en: "Skip counting"}, curr: {sk: [SK23-C1-ZAV-1], ccss: [2.NBT.A.2], en: [Y2]}}
+  - key: num.compare
+    kind: topic
+    name: {sk: "Porovnávanie a usporadúvanie", cs: "Porovnávání a uspořádání", en: "Comparing and ordering"}
+    children:
+    - {key: num.compare.within_20, kind: skill, grades: [1], prereq: [num.count.within_20], name: {sk: "Porovnávanie čísel do 20 (<, >, =)", cs: "Porovnávání čísel do 20", en: "Compare numbers to 20"}, legacy: ["Porovnávanie čísel < > ="], curr: {cz: [MAT-MAT-005-ZV5-013], sk: [SK23-C1-CIS-1], ccss: [K.CC.C.7, 1.NBT.B.3], en: [Y1]}}
+    - {key: num.compare.within_1000, kind: skill, grades: [2, 3], prereq: [num.compare.within_20, num.place_value.hundreds], name: {sk: "Porovnávanie čísel do 1 000", cs: "Porovnávání čísel do 1 000", en: "Compare numbers to 1000"}, curr: {sk: [SK23-C1-CIS-1], ccss: [2.NBT.A.4], en: [Y3 3NPV-2]}}
+    - {key: num.compare.large, kind: skill, grades: [4, 5, 6], prereq: [num.compare.within_1000], name: {sk: "Porovnávanie veľkých čísel", cs: "Porovnávání velkých čísel", en: "Compare large numbers"}, legacy: ["Prirodzene cisla do milionov"], curr: {sk: [SK23-C2-CIS-1], ccss: [4.NBT.A.2], en: [Y4, Y5]}}
+  - key: num.place_value
+    kind: topic
+    name: {sk: "Pozičná sústava a rozklad čísla", cs: "Poziční soustava a rozklad čísla", en: "Place value and decomposition"}
+    children:
+    - {key: num.place_value.bonds_10, kind: skill, grades: [1], prereq: [num.count.within_20], name: {sk: "Rozklad čísel do 10", cs: "Rozklad čísel do 10", en: "Number bonds to 10"}, legacy: ["Doplňovanie čísla (7 + ? = 10)"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [K.OA.A.3, K.OA.A.4], en: [Y1 1NF-1]}}
+    - {key: num.place_value.tens_ones, kind: skill, grades: [1, 2], prereq: [num.count.within_100], name: {sk: "Desiatky a jednotky", cs: "Desítky a jednotky", en: "Tens and ones"}, curr: {sk: [SK23-C1-CIS-1], ccss: [1.NBT.B.2], en: [Y2 2NPV-1]}}
+    - {key: num.place_value.hundreds, kind: skill, grades: [2, 3], prereq: [num.place_value.tens_ones], name: {sk: "Stovky, desiatky, jednotky", cs: "Stovky, desítky, jednotky", en: "Hundreds, tens, ones"}, curr: {sk: [SK23-C1-CIS-1], ccss: [2.NBT.A.1], en: [Y3 3NPV-1]}}
+    - {key: num.place_value.large, kind: skill, grades: [4, 5, 6], prereq: [num.place_value.hundreds], name: {sk: "Čísla do milióna a viac", cs: "Čísla do milionu a více", en: "Numbers to a million and beyond"}, legacy: ["Prirodzene cisla do milionov"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C2-CIS-1], ccss: [4.NBT.A.1, 4.NBT.A.2], en: [Y5 5NPV-1]}}
+  - key: num.round
+    kind: topic
+    name: {sk: "Zaokrúhľovanie a odhad", cs: "Zaokrouhlování a odhad", en: "Rounding and estimation"}
+    children:
+    - {key: num.round.to_10_100, kind: skill, grades: [3, 4], prereq: [num.place_value.hundreds], name: {sk: "Zaokrúhľovanie na desiatky a stovky", cs: "Zaokrouhlování na desítky a stovky", en: "Round to 10 and 100"}, legacy: ["Zaokrúhľovanie čísel"], curr: {sk: [SK23-C1-CIS-1], ccss: [3.NBT.A.1], en: [Y3, Y4]}}
+    - {key: num.round.large_and_decimal, kind: skill, grades: [5, 6], prereq: [num.round.to_10_100, frac.decimal.place_value], name: {sk: "Zaokrúhľovanie veľkých a desatinných čísel", cs: "Zaokrouhlování velkých a desetinných čísel", en: "Round large numbers and decimals"}, legacy: ["Zaokrúhľovanie čísel"], curr: {sk: [SK23-C2-CIS-3], ccss: [4.NBT.A.3, 5.NBT.A.4], en: [Y5, Y6]}}
+  - key: num.integers
+    kind: topic
+    name: {sk: "Celé čísla", cs: "Celá čísla", en: "Integers (negative numbers)"}
+    children:
+    - {key: num.integers.compare, kind: skill, grades: [5, 6, 7], prereq: [num.compare.within_1000], name: {sk: "Záporné čísla na číselnej osi", cs: "Záporná čísla na číselné ose", en: "Negative numbers on the number line"}, curr: {cz: [MAT-MAT-001-ZV5-004], sk: [SK23-C2-CIS-1], ccss: [6.NS.C.6, 6.NS.C.7], en: [Y6]}}
+    - {key: num.integers.add_sub, kind: skill, grades: [7], prereq: [num.integers.compare, add.within_100.bridge_10], name: {sk: "Sčítanie a odčítanie celých čísel", cs: "Sčítání a odčítání celých čísel", en: "Add and subtract integers"}, curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-2], ccss: [7.NS.A.1]}, knowledge_type: procedural, misconceptions: [{id: sign_rule_from_multiplication, example: "-3 + (-4) = 7"}]}
+    - {key: num.integers.mul_div, kind: skill, grades: [7], prereq: [num.integers.add_sub, mul.tables.all], name: {sk: "Násobenie a delenie celých čísel", cs: "Násobení a dělení celých čísel", en: "Multiply and divide integers"}, curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-2], ccss: [7.NS.A.2]}}
+  - key: num.divisibility
+    kind: topic
+    name: {sk: "Deliteľnosť", cs: "Dělitelnost", en: "Divisibility"}
+    children:
+    - {key: num.divisibility.rules, kind: skill, grades: [6], prereq: [mul.tables.all], name: {sk: "Znaky deliteľnosti", cs: "Znaky dělitelnosti", en: "Divisibility rules"}, legacy: ["Delitelnost a prvocisla"], curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-1], ccss: [4.OA.B.4]}}
+    - {key: num.divisibility.primes, kind: skill, grades: [6], prereq: [num.divisibility.rules], name: {sk: "Prvočísla a zložené čísla", cs: "Prvočísla a složená čísla", en: "Primes and composites"}, legacy: ["Delitelnost a prvocisla"], curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-1], ccss: [4.OA.B.4], en: [Y5]}}
+    - {key: num.divisibility.prime_factorization, kind: skill, grades: [6], prereq: [num.divisibility.primes], name: {sk: "Rozklad na prvočinitele", cs: "Rozklad na prvočinitele", en: "Prime factorisation"}, legacy: ["Rozklad na prvocinitele"], curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-1]}}
+    - {key: num.divisibility.gcd, kind: skill, grades: [6], prereq: [num.divisibility.prime_factorization], name: {sk: "Najväčší spoločný deliteľ", cs: "Největší společný dělitel", en: "Greatest common divisor"}, legacy: ["Najvacsi spolocny delitel (NSD)"], curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-1], ccss: [6.NS.B.4]}}
+    - {key: num.divisibility.lcm, kind: skill, grades: [6], prereq: [num.divisibility.prime_factorization], name: {sk: "Najmenší spoločný násobok", cs: "Nejmenší společný násobek", en: "Least common multiple"}, legacy: ["Najmensi spolocny nasobok (NSN)"], curr: {cz: [MAT-MAT-001-ZV9-002], sk: [SK23-C3-CIS-1], ccss: [6.NS.B.4]}}
+
+# =====================================================================
+- key: add
+  kind: strand
+  name: {sk: "Sčítanie a odčítanie", cs: "Sčítání a odčítání", en: "Addition and subtraction"}
+  # Leaves are operation × number range × "bridging" variant. Addition and subtraction are separate leaves
+  # because error rates and fluency differ markedly; a combined "mixed" leaf exists for interleaved drill.
+  children:
+  - key: add.within_10
+    kind: topic
+    name: {sk: "Do 10", cs: "Do 10", en: "Within 10"}
+    children:
+    - {key: add.within_10.add, kind: skill, grades: [1], prereq: [num.place_value.bonds_10], name: {sk: "Sčítanie do 10", cs: "Sčítání do 10", en: "Addition within 10"}, legacy: ["Sčítanie do 10"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [1.OA.C.6, K.OA.A.5], en: [Y1 1NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [count_on, doubles], confusable_with: [add.within_10.sub]}
+    - {key: add.within_10.sub, kind: skill, grades: [1], prereq: [num.place_value.bonds_10], name: {sk: "Odčítanie do 10", cs: "Odčítání do 10", en: "Subtraction within 10"}, legacy: ["Odčítanie do 10"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [1.OA.C.6, K.OA.A.5], en: [Y1 1NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [think_addition, count_back], confusable_with: [add.within_10.add]}
+    - {key: add.within_10.missing, kind: skill, grades: [1], prereq: [add.within_10.add, add.within_10.sub], name: {sk: "Chýbajúci člen do 10 (7 + ? = 10)", cs: "Chybějící člen do 10", en: "Missing number within 10"}, legacy: ["Doplňovanie čísla (7 + ? = 10)"], curr: {cz: [MAT-MAT-005-ZV5-013], sk: [SK23-C1-CIS-4], ccss: [1.OA.D.8], en: [Y1 1NF-1]}}
+  - key: add.within_20
+    kind: topic
+    name: {sk: "Do 20", cs: "Do 20", en: "Within 20"}
+    children:
+    - {key: add.within_20.no_bridge, kind: skill, grades: [1], prereq: [add.within_10.add, add.within_10.sub], name: {sk: "Sčítanie a odčítanie do 20 bez prechodu cez 10", cs: "Sčítání a odčítání do 20 bez přechodu přes 10", en: "Add/subtract within 20, no bridging"}, legacy: ["Sčítanie do 20 bez prechodu cez desiatku", "Odčítanie do 20 bez prechodu cez desiatku"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [1.OA.C.6]}}
+    - {key: add.within_20.bridge_10.add, kind: skill, grades: [1, 2], prereq: [add.within_20.no_bridge, num.place_value.bonds_10], name: {sk: "Sčítanie do 20 s prechodom cez 10", cs: "Sčítání do 20 s přechodem přes 10", en: "Addition within 20 bridging 10"}, curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [1.OA.C.6, 2.OA.B.2], en: [Y2 2AS-1, Y3 3NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [make_ten, near_doubles], confusable_with: [add.within_20.bridge_10.sub], misconceptions: [{id: count_off_by_one, example: "8 + 5 = 12"}]}
+    - {key: add.within_20.bridge_10.sub, kind: skill, grades: [1, 2], prereq: [add.within_20.no_bridge, num.place_value.bonds_10], name: {sk: "Odčítanie do 20 s prechodom cez 10", cs: "Odčítání do 20 s přechodem přes 10", en: "Subtraction within 20 bridging 10"}, curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [1.OA.C.6, 2.OA.B.2], en: [Y2 2AS-1, Y3 3NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 4, strategy: [subtract_through_ten, think_addition], confusable_with: [add.within_20.bridge_10.add], misconceptions: [{id: smaller_from_larger, example: "13 - 5 = 12"}]}
+  - key: add.within_100
+    kind: topic
+    name: {sk: "Do 100", cs: "Do 100", en: "Within 100"}
+    children:
+    - {key: add.within_100.tens, kind: skill, grades: [2], prereq: [num.place_value.tens_ones], name: {sk: "Počítanie s celými desiatkami (30 + 40)", cs: "Počítání s celými desítkami", en: "Adding/subtracting multiples of 10"}, curr: {sk: [SK23-C1-CIS-2], ccss: [1.NBT.C.4, 1.NBT.C.6], en: [Y2 2AS-2]}}
+    - {key: add.within_100.no_bridge, kind: skill, grades: [2], prereq: [add.within_100.tens, add.within_20.no_bridge], name: {sk: "Sčítanie a odčítanie do 100 bez prechodu", cs: "Sčítání a odčítání do 100 bez přechodu", en: "Add/subtract within 100, no bridging"}, legacy: ["Sčítanie do 100 bez prechodu cez desiatku"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [2.NBT.B.5], en: [Y2 2AS-3]}}
+    - {key: add.within_100.bridge_10, kind: skill, grades: [2], prereq: [add.within_100.no_bridge, add.within_20.bridge_10.add, add.within_20.bridge_10.sub], name: {sk: "Sčítanie a odčítanie do 100 s prechodom", cs: "Sčítání a odčítání do 100 s přechodem", en: "Add/subtract within 100, bridging 10"}, legacy: ["Sčítanie do 100 s prechodom cez desiatku", "Odčítanie do 100"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [2.NBT.B.5], en: [Y2 2AS-4]}, knowledge_type: procedural, fluency_target_s: 8, strategy: [split_tens_ones, jump_on_number_line, compensation], misconceptions: [{id: forgot_carry, example: "47 + 28 = 65"}, {id: smaller_from_larger, example: "52 - 27 = 35"}]}
+    - {key: add.within_100.complement, kind: skill, grades: [2, 3], prereq: [add.within_100.tens, num.place_value.bonds_10], name: {sk: "Doplňovanie do 100", cs: "Doplňování do 100", en: "Complements to 100"}, legacy: ["Doplňovanie do 100"], curr: {sk: [SK23-C1-CIS-4], ccss: [2.NBT.B.5], en: [Y3 3AS-1]}}
+  - key: add.within_1000
+    kind: topic
+    name: {sk: "Do 1 000", cs: "Do 1 000", en: "Within 1000"}
+    children:
+    - {key: add.within_1000.mental, kind: skill, grades: [3], prereq: [add.within_100.bridge_10, num.place_value.hundreds], name: {sk: "Sčítanie do 1 000 (spamäti)", cs: "Sčítání do 1 000 (zpaměti)", en: "Mental addition within 1000"}, legacy: ["Sčítanie do 1000"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [3.NBT.A.2], en: [Y3 3AS-2]}}
+    - {key: add.within_1000.mental_sub, kind: skill, grades: [3], prereq: [add.within_100.bridge_10, num.place_value.hundreds], name: {sk: "Odčítanie do 1 000 (spamäti)", cs: "Odčítání do 1 000 (zpaměti)", en: "Mental subtraction within 1000"}, legacy: ["Odčítanie do 1000"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2], ccss: [3.NBT.A.2], en: [Y3 3AS-3]}}
+  - key: add.written
+    kind: topic
+    name: {sk: "Písomné sčítanie a odčítanie", cs: "Písemné sčítání a odčítání", en: "Column addition and subtraction"}
+    children:
+    - {key: add.written.add, kind: skill, grades: [3, 4], prereq: [add.within_1000.mental], name: {sk: "Písomné sčítanie", cs: "Písemné sčítání", en: "Column addition"}, legacy: ["Sčítanie do 10 000"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2, SK23-C2-CIS-1], ccss: [4.NBT.B.4], en: [Y4]}}
+    - {key: add.written.sub, kind: skill, grades: [3, 4], prereq: [add.within_1000.mental_sub], name: {sk: "Písomné odčítanie", cs: "Písemné odčítání", en: "Column subtraction"}, legacy: ["Odčítanie do 10 000"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-2, SK23-C2-CIS-1], ccss: [4.NBT.B.4], en: [Y4]}}
+
+# =====================================================================
+- key: mul
+  kind: strand
+  name: {sk: "Násobenie a delenie", cs: "Násobení a dělení", en: "Multiplication and division"}
+  children:
+  - key: mul.tables
+    kind: topic
+    name: {sk: "Malá násobilka", cs: "Malá násobilka", en: "Times tables"}
+    # Tables are split by factor family in the order recommended by fact-fluency research
+    # (derived-fact strategies: ×2 → ×10 → ×5 → ×4,×8 (doubling) → ×3,×6 → ×9 → ×7).
+    children:
+    - {key: mul.tables.x2_x5_x10, kind: skill, grades: [2, 3], prereq: [num.count.skip], name: {sk: "Násobilka 2, 5, 10", cs: "Násobilka 2, 5, 10", en: "Tables 2, 5, 10"}, legacy: ["Malá násobilka I (do 5×5)"], curr: {sk: [SK23-C1-CIS-3], ccss: [2.OA.C.4, 3.OA.C.7], en: [Y3 3NF-2]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [skip_count, doubling]}
+    - {key: mul.tables.x3_x4, kind: skill, grades: [3], prereq: [mul.tables.x2_x5_x10], name: {sk: "Násobilka 3, 4", cs: "Násobilka 3, 4", en: "Tables 3, 4"}, legacy: ["Malá násobilka I (do 5×5)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y3 3NF-2]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [double_double_for_x4, x2_plus_one_group_for_x3]}
+    - {key: mul.tables.x6_x8, kind: skill, grades: [3], prereq: [mul.tables.x3_x4], name: {sk: "Násobilka 6, 8", cs: "Násobilka 6, 8", en: "Tables 6, 8"}, legacy: ["Malá násobilka II (do 10×10)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [x5_bridge, double_x3_for_x6, double_x4_for_x8], confusable_with: [mul.tables.x7_x9]}
+    - {key: mul.tables.x7_x9, kind: skill, grades: [3], prereq: [mul.tables.x6_x8], name: {sk: "Násobilka 7, 9", cs: "Násobilka 7, 9", en: "Tables 7, 9"}, legacy: ["Malá násobilka II (do 10×10)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 3, strategy: [x10_minus_one_group_for_x9, x5_bridge], confusable_with: [mul.tables.x6_x8], misconceptions: [{id: neighbour_fact, example: "7 × 8 = 54"}]}
+    - {key: mul.tables.all, kind: skill, grades: [3, 4], prereq: [mul.tables.x7_x9], name: {sk: "Celá malá násobilka (zmiešane)", cs: "Celá malá násobilka (smíšeně)", en: "All times tables (mixed)"}, legacy: ["Násobilka do 10×10"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1, Y5 5NF-1]}}
+  - key: mul.div_facts
+    kind: topic
+    name: {sk: "Delenie v obore násobilky", cs: "Dělení v oboru násobilky", en: "Division facts"}
+    children:
+    - {key: mul.div_facts.easy, kind: skill, grades: [3], prereq: [mul.tables.x3_x4], name: {sk: "Delenie 2, 3, 4, 5, 10", cs: "Dělení 2, 3, 4, 5, 10", en: "Division by 2, 3, 4, 5, 10"}, legacy: ["Malé delenie I (do 5×5)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y3 3NF-2]}}
+    - {key: mul.div_facts.hard, kind: skill, grades: [3], prereq: [mul.tables.x7_x9, mul.div_facts.easy], name: {sk: "Delenie 6, 7, 8, 9", cs: "Dělení 6, 7, 8, 9", en: "Division by 6–9"}, legacy: ["Malé delenie II (do 10×10)"], curr: {sk: [SK23-C1-CIS-3], ccss: [3.OA.C.7], en: [Y4 4NF-1]}, knowledge_type: fact_retrieval, fluency_target_s: 4, strategy: [think_multiplication], confusable_with: [mul.tables.x7_x9]}
+    - {key: mul.div_facts.missing, kind: skill, grades: [3], prereq: [mul.div_facts.easy], name: {sk: "Doplňovanie násobenia a delenia (? × 6 = 42)", cs: "Doplňování násobení a dělení", en: "Missing factor / divisor"}, legacy: ["Doplňovanie násobenia a delenia"], curr: {sk: [SK23-C1-CIS-4], ccss: [3.OA.A.4]}}
+    - {key: mul.div_facts.remainder, kind: skill, grades: [3, 4], prereq: [mul.div_facts.hard], name: {sk: "Delenie so zvyškom", cs: "Dělení se zbytkem", en: "Division with remainder"}, curr: {sk: [SK23-C1-CIS-3], ccss: [4.NBT.B.6]}}
+  - key: mul.extended
+    kind: topic
+    name: {sk: "Násobenie a delenie mimo násobilky", cs: "Násobení a dělení mimo násobilku", en: "Beyond the tables"}
+    children:
+    - {key: mul.extended.by_10_100, kind: skill, grades: [3, 4], prereq: [mul.tables.x2_x5_x10, num.place_value.hundreds], name: {sk: "Násobenie a delenie 10, 100, 1000", cs: "Násobení a dělení 10, 100, 1000", en: "Multiply/divide by 10, 100, 1000"}, curr: {sk: [SK23-C2-CIS-1], ccss: [4.NBT.A.1, 5.NBT.A.2], en: [Y4 4NF-3]}}
+    - {key: mul.extended.mental_2digit_by_1digit, kind: skill, grades: [4], prereq: [mul.tables.all, mul.extended.by_10_100], name: {sk: "Násobenie dvojciferného čísla jednociferným spamäti", cs: "Násobení dvojciferného čísla jednociferným zpaměti", en: "Mental 2-digit × 1-digit"}, curr: {sk: [SK23-C2-CIS-1], ccss: [4.NBT.B.5], en: [Y4 4MD-3]}}
+    - {key: mul.extended.written_by_1digit, kind: skill, grades: [4], prereq: [mul.extended.mental_2digit_by_1digit, add.written.add], name: {sk: "Písomné násobenie jednociferným činiteľom", cs: "Písemné násobení jednociferným činitelem", en: "Column multiplication by 1-digit"}, curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C2-CIS-1], ccss: [4.NBT.B.5]}}
+    - {key: mul.extended.written_by_2digit, kind: skill, grades: [4, 5], prereq: [mul.extended.written_by_1digit], name: {sk: "Písomné násobenie dvojciferným a viacciferným činiteľom", cs: "Písemné násobení dvojciferným a víceciferným činitelem", en: "Long multiplication"}, legacy: ["Násobenie dvojciferným číslom", "Násobenie viacmiestnych čísel"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C2-CIS-1], ccss: [4.NBT.B.5, 5.NBT.B.5], en: [Y5, Y6]}}
+    - {key: mul.extended.written_div_by_1digit, kind: skill, grades: [4], prereq: [mul.div_facts.remainder, add.written.sub], name: {sk: "Písomné delenie jednociferným deliteľom", cs: "Písemné dělení jednociferným dělitelem", en: "Short division"}, legacy: ["Delenie jednociferným číslom"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C2-CIS-1], ccss: [4.NBT.B.6], en: [Y5]}}
+    - {key: mul.extended.written_div_by_2digit, kind: skill, grades: [5], prereq: [mul.extended.written_div_by_1digit], name: {sk: "Písomné delenie dvojciferným deliteľom", cs: "Písemné dělení dvojciferným dělitelem", en: "Long division"}, legacy: ["Delenie viacmiestnych čísel"], curr: {cz: [MAT-MAT-001-ZV5-001], sk: [SK23-C2-CIS-1], ccss: [5.NBT.B.6], en: [Y6]}}
+  - key: mul.order_of_operations
+    kind: topic
+    name: {sk: "Poradie operácií", cs: "Pořadí operací", en: "Order of operations"}
+    children:
+    - {key: mul.order_of_operations.basic, kind: skill, grades: [4, 5], prereq: [mul.tables.all, add.within_100.bridge_10], name: {sk: "Prednosť násobenia a delenia", cs: "Přednost násobení a dělení", en: "Multiplication before addition"}, legacy: ["Poradie operácií"], curr: {sk: [SK23-C2-CIS-4], ccss: [3.OA.D.8], en: [Y6]}, knowledge_type: procedural, misconceptions: [{id: left_to_right, example: "2 + 3 × 4 = 20"}]}
+    - {key: mul.order_of_operations.brackets, kind: skill, grades: [5, 6], prereq: [mul.order_of_operations.basic], name: {sk: "Zátvorky a viac operácií", cs: "Závorky a více operací", en: "Brackets and multi-step expressions"}, legacy: ["Poradie operácií"], curr: {sk: [SK23-C2-CIS-4], ccss: [5.OA.A.1], en: [Y6]}}
+
+# =====================================================================
+- key: frac
+  kind: strand
+  name: {sk: "Zlomky, desatinné čísla, percentá", cs: "Zlomky, desetinná čísla, procenta", en: "Fractions, decimals, percentages"}
+  children:
+  - key: frac.fraction
+    kind: topic
+    name: {sk: "Zlomky", cs: "Zlomky", en: "Fractions"}
+    children:
+    - {key: frac.fraction.part_of_whole, kind: skill, grades: [3, 4], prereq: [mul.div_facts.easy], name: {sk: "Zlomok ako časť celku", cs: "Zlomek jako část celku", en: "Fraction as part of a whole"}, curr: {cz: [MAT-MAT-001-ZV5-002], sk: [SK23-C1-CIS-4, SK23-C2-CIS-2], ccss: [3.NF.A.1], en: [Y3 3F-1]}}
+    - {key: frac.fraction.of_quantity, kind: skill, grades: [4], prereq: [frac.fraction.part_of_whole, mul.div_facts.hard], name: {sk: "Zlomok z čísla (3/4 z 20)", cs: "Zlomek z čísla", en: "Fraction of a quantity"}, curr: {cz: [MAT-MAT-001-ZV5-002], sk: [SK23-C2-CIS-2], ccss: [5.NF.B.4], en: [Y4]}}
+    - {key: frac.fraction.compare, kind: skill, grades: [4, 6], prereq: [frac.fraction.part_of_whole], name: {sk: "Porovnávanie zlomkov", cs: "Porovnávání zlomků", en: "Compare fractions"}, curr: {cz: [MAT-MAT-001-ZV5-002], sk: [SK23-C2-CIS-2], ccss: [3.NF.A.3, 4.NF.A.2], en: [Y3 3F-4]}, knowledge_type: conceptual, misconceptions: [{id: bigger_denominator_bigger, example: "1/8 > 1/4"}]}
+    - {key: frac.fraction.equivalent, kind: skill, grades: [6], prereq: [frac.fraction.part_of_whole, num.divisibility.gcd], name: {sk: "Rozširovanie a krátenie zlomkov", cs: "Rozšiřování a krácení zlomků", en: "Equivalent fractions and simplifying"}, legacy: ["Krácení"], curr: {cz: [MAT-MAT-001-ZV9-001], sk: [SK23-C3-CIS-3], ccss: [4.NF.A.1], en: [Y5 5F-2]}}
+    - {key: frac.fraction.mixed_numbers, kind: skill, grades: [6], prereq: [frac.fraction.equivalent, mul.div_facts.remainder], name: {sk: "Zmiešané čísla", cs: "Smíšená čísla", en: "Mixed numbers"}, curr: {sk: [SK23-C3-CIS-3], ccss: [4.NF.B.3c, 5.NF.A.1], en: [Y5]}}
+    - {key: frac.fraction.add_sub_like, kind: skill, grades: [5, 6], prereq: [frac.fraction.part_of_whole], name: {sk: "Sčítanie a odčítanie zlomkov s rovnakým menovateľom", cs: "Sčítání a odčítání zlomků se stejným jmenovatelem", en: "Add/subtract fractions, same denominator"}, legacy: ["Zlomky + a -"], curr: {cz: [MAT-MAT-001-ZV5-002], sk: [SK23-C2-CIS-2], ccss: [4.NF.B.3], en: [Y5]}}
+    - {key: frac.fraction.add_sub_unlike, kind: skill, grades: [6, 7], prereq: [frac.fraction.add_sub_like, frac.fraction.equivalent, num.divisibility.lcm], name: {sk: "Sčítanie a odčítanie zlomkov s rôznym menovateľom", cs: "Sčítání a odčítání zlomků s různým jmenovatelem", en: "Add/subtract fractions, different denominators"}, legacy: ["Zlomky + a -", "Zlomky - pokrocile operacie"], curr: {cz: [MAT-MAT-001-ZV9-001], sk: [SK23-C3-CIS-3], ccss: [5.NF.A.1], en: [Y6]}, knowledge_type: procedural, misconceptions: [{id: add_num_and_den, example: "1/2 + 1/3 = 2/5"}]}
+    - {key: frac.fraction.multiply, kind: skill, grades: [6, 7], prereq: [frac.fraction.equivalent], name: {sk: "Násobenie zlomkov", cs: "Násobení zlomků", en: "Multiply fractions"}, legacy: ["Zlomky * a :"], curr: {cz: [MAT-MAT-001-ZV9-001], sk: [SK23-C3-CIS-3], ccss: [5.NF.B.4], en: [Y6]}}
+    - {key: frac.fraction.divide, kind: skill, grades: [6, 7], prereq: [frac.fraction.multiply], name: {sk: "Delenie zlomkov", cs: "Dělení zlomků", en: "Divide fractions"}, legacy: ["Zlomky * a :"], curr: {cz: [MAT-MAT-001-ZV9-001], sk: [SK23-C3-CIS-3], ccss: [5.NF.B.7, 6.NS.A.1]}}
+    - {key: frac.fraction.mixed_ops, kind: skill, grades: [7], prereq: [frac.fraction.add_sub_unlike, frac.fraction.divide, mul.order_of_operations.brackets], name: {sk: "Zložitejšie výrazy so zlomkami", cs: "Složitější výrazy se zlomky", en: "Multi-step fraction expressions"}, legacy: ["Zlomky - pokrocile operacie"], curr: {cz: [MAT-MAT-001-ZV9-001], sk: [SK23-C3-CIS-3], ccss: [7.NS.A.3]}}
+  - key: frac.decimal
+    kind: topic
+    name: {sk: "Desatinné čísla", cs: "Desetinná čísla", en: "Decimals"}
+    children:
+    - {key: frac.decimal.place_value, kind: skill, grades: [5, 6], prereq: [num.place_value.large, frac.fraction.part_of_whole], name: {sk: "Zápis a porovnávanie desatinných čísel", cs: "Zápis a porovnávání desetinných čísel", en: "Decimal place value and comparison"}, legacy: ["Desatinne cisla"], curr: {cz: [MAT-MAT-001-ZV5-003], sk: [SK23-C2-CIS-3], ccss: [5.NBT.A.3], en: [Y5]}, knowledge_type: conceptual, misconceptions: [{id: longer_is_larger, example: "0.45 > 0.5"}]}
+    - {key: frac.decimal.add_sub, kind: skill, grades: [5, 6], prereq: [frac.decimal.place_value, add.written.add, add.written.sub], name: {sk: "Sčítanie a odčítanie desatinných čísel", cs: "Sčítání a odčítání desetinných čísel", en: "Add/subtract decimals"}, legacy: ["Desatinne cisla"], curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C2-CIS-3, SK23-C3-CIS-3], ccss: [5.NBT.B.7, 6.NS.B.3], en: [Y6]}}
+    - {key: frac.decimal.mul_div_10, kind: skill, grades: [5, 6], prereq: [frac.decimal.place_value, mul.extended.by_10_100], name: {sk: "Násobenie a delenie desatinných čísel 10, 100, 1000", cs: "Násobení a dělení desetinných čísel 10, 100, 1000", en: "Decimals × ÷ 10, 100, 1000"}, curr: {sk: [SK23-C3-CIS-3], ccss: [5.NBT.A.2], en: [Y5]}}
+    - {key: frac.decimal.mul_div, kind: skill, grades: [6], prereq: [frac.decimal.mul_div_10, mul.extended.written_by_2digit], name: {sk: "Násobenie a delenie desatinných čísel", cs: "Násobení a dělení desetinných čísel", en: "Multiply/divide decimals"}, legacy: ["Desatinne cisla"], curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-3], ccss: [5.NBT.B.7, 6.NS.B.3]}, knowledge_type: procedural, misconceptions: [{id: multiplication_makes_bigger, example: "0.5 × 8 > 8"}]}
+    - {key: frac.decimal.convert_fraction, kind: skill, grades: [6, 7], prereq: [frac.decimal.place_value, frac.fraction.equivalent], name: {sk: "Prevod zlomok ↔ desatinné číslo", cs: "Převod zlomek ↔ desetinné číslo", en: "Convert fraction ↔ decimal"}, curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-3], ccss: [7.NS.A.2d], en: [Y6]}}
+  - key: frac.percent
+    kind: topic
+    name: {sk: "Percentá", cs: "Procenta", en: "Percentages"}
+    children:
+    - {key: frac.percent.of_quantity, kind: skill, grades: [7], prereq: [frac.decimal.mul_div, frac.fraction.of_quantity], name: {sk: "Percentá z čísla (časť)", cs: "Procenta z čísla (procentová část)", en: "Percentage of a quantity"}, legacy: ["Percenta"], curr: {cz: [MAT-MAT-001-ZV9-003, MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [6.RP.A.3c], en: [Y6]}}
+    - {key: frac.percent.find_base_rate, kind: skill, grades: [7], prereq: [frac.percent.of_quantity, alg.ratio.direct], name: {sk: "Výpočet základu a počtu percent", cs: "Výpočet základu a počtu procent", en: "Find the whole / the rate"}, legacy: ["Percenta"], curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [6.RP.A.3c, 7.RP.A.3]}}
+    - {key: frac.percent.change_interest, kind: skill, grades: [8, 9], prereq: [frac.percent.find_base_rate], name: {sk: "Zľavy, zdraženie, jednoduché úrokovanie", cs: "Slevy, zdražení, jednoduché úrokování", en: "Percent change and simple interest"}, curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-CIS-3], ccss: [7.RP.A.3]}}
+
+# =====================================================================
+- key: pow
+  kind: strand
+  name: {sk: "Mocniny a odmocniny", cs: "Mocniny a odmocniny", en: "Powers and roots"}
+  children:
+  - {key: pow.square, kind: skill, grades: [8], prereq: [mul.tables.all], name: {sk: "Druhá mocnina", cs: "Druhá mocnina", en: "Squares"}, legacy: ["Druhá mocnina", "Mocniny a odmocniny"], curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-4], ccss: [6.EE.A.1]}, knowledge_type: fact_retrieval, fluency_target_s: 4, misconceptions: [{id: square_as_double, example: "6² = 12"}]}
+  - {key: pow.square_root, kind: skill, grades: [8], prereq: [pow.square], name: {sk: "Druhá odmocnina", cs: "Druhá odmocnina", en: "Square roots"}, legacy: ["Druhá odmocnina", "Mocniny a odmocniny"], curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-4], ccss: [8.EE.A.2]}}
+  - {key: pow.cube, kind: skill, grades: [8], prereq: [pow.square], name: {sk: "Tretia mocnina a odmocnina", cs: "Třetí mocnina a odmocnina", en: "Cubes and cube roots"}, curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-4], ccss: [8.EE.A.2]}}
+  - {key: pow.exponent_rules, kind: skill, grades: [8, 9], prereq: [pow.square, num.integers.mul_div], name: {sk: "Počítanie s mocninami (pravidlá)", cs: "Počítání s mocninami", en: "Laws of exponents"}, curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-4], ccss: [8.EE.A.1]}}
+  - {key: pow.scientific_notation, kind: skill, grades: [8, 9], prereq: [pow.exponent_rules, frac.decimal.mul_div_10], name: {sk: "Zápis čísla v tvare a·10ⁿ", cs: "Zápis čísla ve tvaru a·10ⁿ", en: "Scientific notation"}, curr: {cz: [MAT-MAT-001-ZV9-003], sk: [SK23-C3-CIS-4], ccss: [8.EE.A.3, 8.EE.A.4]}}
+
+# =====================================================================
+- key: alg
+  kind: strand
+  name: {sk: "Výrazy, rovnice a závislosti", cs: "Výrazy, rovnice a závislosti", en: "Algebra, ratio and functions"}
+  children:
+  - key: alg.pattern
+    kind: topic
+    name: {sk: "Postupnosti a vzory", cs: "Posloupnosti a pravidelnosti", en: "Patterns and sequences"}
+    children:
+    - {key: alg.pattern.number_sequence, kind: skill, grades: [1, 2, 3, 4, 5], prereq: [num.count.within_20], name: {sk: "Doplň číselný rad / postupnosť", cs: "Doplň číselnou řadu", en: "Continue a number sequence"}, curr: {cz: [MAT-MAT-005-ZV5-012, MAT-MAT-005-ZV9-015], sk: [SK23-C1-ZAV-1, SK23-C2-ZAV-1], ccss: [4.OA.C.5]}}
+  - key: alg.expr
+    kind: topic
+    name: {sk: "Výrazy", cs: "Výrazy", en: "Expressions"}
+    children:
+    - {key: alg.expr.evaluate, kind: skill, grades: [7, 8], prereq: [mul.order_of_operations.brackets, num.integers.add_sub], name: {sk: "Dosadzovanie do výrazu", cs: "Dosazování do výrazu", en: "Evaluate an expression"}, curr: {cz: [MAT-MAT-005-ZV9-017], sk: [SK23-C3-ZAV-1], ccss: [6.EE.A.2c]}}
+    - {key: alg.expr.simplify_linear, kind: skill, grades: [8], prereq: [alg.expr.evaluate, num.integers.mul_div], name: {sk: "Úprava lineárnych výrazov (zlučovanie, zátvorky)", cs: "Úpravy lineárních výrazů", en: "Simplify linear expressions"}, curr: {cz: [MAT-MAT-005-ZV9-017], sk: [SK23-C3-ZAV-1], ccss: [7.EE.A.1]}}
+    - {key: alg.expr.polynomial_ops, kind: skill, grades: [8, 9], prereq: [alg.expr.simplify_linear, pow.exponent_rules], name: {sk: "Násobenie mnohočlenov, vzorce (a±b)²", cs: "Násobení mnohočlenů, vzorce (a±b)²", en: "Multiply polynomials, special products"}, curr: {cz: [MAT-MAT-005-ZV9-017], sk: [SK23-C3-ZAV-1]}}
+    - {key: alg.expr.factorise, kind: skill, grades: [9], prereq: [alg.expr.polynomial_ops], name: {sk: "Rozklad výrazov na súčin", cs: "Rozklad výrazů na součin", en: "Factorising"}, curr: {cz: [MAT-MAT-005-ZV9-017], sk: [SK23-C3-ZAV-1]}}
+  - key: alg.equation
+    kind: topic
+    name: {sk: "Rovnice a nerovnice", cs: "Rovnice a nerovnice", en: "Equations and inequalities"}
+    children:
+    - {key: alg.equation.one_step, kind: skill, grades: [5, 6, 7], prereq: [mul.div_facts.missing, add.within_10.missing], name: {sk: "Jednokroková rovnica (x + 5 = 12, 3x = 15)", cs: "Jednokroková rovnice", en: "One-step equation"}, legacy: ["Jednoducha praca s neznamou", "Jednokrokové"], curr: {cz: [MAT-MAT-005-ZV5-013], sk: [SK23-C2-CIS-4], ccss: [6.EE.B.7]}}
+    - {key: alg.equation.two_step, kind: skill, grades: [7, 8], prereq: [alg.equation.one_step, num.integers.add_sub], name: {sk: "Dvojkroková rovnica (2x + 3 = 11)", cs: "Dvoukroková rovnice", en: "Two-step equation"}, legacy: ["Rovnice"], curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [7.EE.B.4a]}, knowledge_type: procedural, misconceptions: [{id: wrong_inverse_order, example: "2x + 3 = 11 → x = 11/2 - 3"}]}
+    - {key: alg.equation.linear_both_sides, kind: skill, grades: [8], prereq: [alg.equation.two_step, alg.expr.simplify_linear], name: {sk: "Lineárna rovnica s neznámou na oboch stranách a zátvorkami", cs: "Lineární rovnice s neznámou na obou stranách", en: "Linear equations, unknown on both sides"}, legacy: ["Rovnice", "Lineární rovnice"], curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [8.EE.C.7]}}
+    - {key: alg.equation.with_fractions, kind: skill, grades: [8, 9], prereq: [alg.equation.linear_both_sides, frac.fraction.add_sub_unlike], name: {sk: "Rovnice so zlomkami", cs: "Rovnice se zlomky", en: "Equations with fractions"}, curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [8.EE.C.7b]}}
+    - {key: alg.equation.inequality, kind: skill, grades: [8, 9], prereq: [alg.equation.two_step], name: {sk: "Lineárne nerovnice", cs: "Lineární nerovnice", en: "Linear inequalities"}, curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [7.EE.B.4b]}}
+    - {key: alg.equation.system, kind: skill, grades: [9], prereq: [alg.equation.linear_both_sides], name: {sk: "Sústava dvoch lineárnych rovníc", cs: "Soustava dvou lineárních rovnic", en: "System of two linear equations"}, curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [8.EE.C.8]}}
+  - key: alg.ratio
+    kind: topic
+    name: {sk: "Pomer a úmernosť", cs: "Poměr a úměrnost", en: "Ratio and proportion"}
+    children:
+    - {key: alg.ratio.ratio, kind: skill, grades: [7], prereq: [frac.fraction.equivalent], name: {sk: "Pomer, delenie v pomere", cs: "Poměr, dělení v poměru", en: "Ratio, sharing in a ratio"}, legacy: ["Pomery", "Poměry"], curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-ZAV-2], ccss: [6.RP.A.1, 6.RP.A.3], en: [Y6]}}
+    - {key: alg.ratio.direct, kind: skill, grades: [7], prereq: [alg.ratio.ratio], name: {sk: "Priama úmernosť (trojčlenka)", cs: "Přímá úměrnost (trojčlenka)", en: "Direct proportion"}, legacy: ["Priama umernost"], curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C1-ZAV-2, SK23-C2-ZAV-2, SK23-C3-ZAV-2], ccss: [7.RP.A.2]}}
+    - {key: alg.ratio.inverse, kind: skill, grades: [7], prereq: [alg.ratio.direct], name: {sk: "Nepriama úmernosť", cs: "Nepřímá úměrnost", en: "Inverse proportion"}, legacy: ["Nepriama umernost"], curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-ZAV-2]}}
+    - {key: alg.ratio.scale, kind: skill, grades: [7], prereq: [alg.ratio.ratio, meas.length.convert_basic], name: {sk: "Mierka mapy a plánu", cs: "Měřítko mapy a plánu", en: "Map scale"}, curr: {cz: [MAT-MAT-005-ZV9-016], sk: [SK23-C3-ZAV-2], ccss: [7.G.A.1]}}
+  - key: alg.function
+    kind: topic
+    name: {sk: "Funkcie", cs: "Funkce", en: "Functions"}
+    children:
+    - {key: alg.function.linear_value, kind: skill, grades: [9], prereq: [alg.expr.evaluate], name: {sk: "Lineárna funkcia – hodnota, tabuľka", cs: "Lineární funkce – hodnota, tabulka", en: "Linear function values and tables"}, curr: {cz: [MAT-MAT-005-ZV9-019], sk: [SK23-C3-ZAV-3], ccss: [8.F.A.1, 8.F.B.4]}}
+
+# =====================================================================
+- key: meas
+  kind: strand
+  name: {sk: "Veličiny a jednotky", cs: "Veličiny a jednotky", en: "Measurement and units"}
+  children:
+  - key: meas.length
+    kind: topic
+    name: {sk: "Dĺžka", cs: "Délka", en: "Length"}
+    children:
+    - {key: meas.length.convert_basic, kind: skill, grades: [3], prereq: [mul.extended.by_10_100], name: {sk: "Prevody jednotiek dĺžky (cm, dm, m)", cs: "Převody jednotek délky (cm, dm, m)", en: "Length conversions cm, dm, m"}, legacy: ["Prevody jednotiek dĺžky I", "Délkové"], curr: {cz: [MAT-MAT-002-ZV5-005], sk: [SK23-C1-GEO-4], ccss: [4.MD.A.1], en: [Y3]}, knowledge_type: procedural, misconceptions: [{id: wrong_direction, example: "3 m = 0.3 cm"}]}
+    - {key: meas.length.convert_all, kind: skill, grades: [4, 5], prereq: [meas.length.convert_basic], name: {sk: "Prevody jednotiek dĺžky (mm – km)", cs: "Převody jednotek délky (mm – km)", en: "Length conversions mm–km"}, legacy: ["Prevody jednotiek dĺžky II", "Délkové"], curr: {cz: [MAT-MAT-002-ZV5-005], sk: [SK23-C2-GEO-4], ccss: [4.MD.A.1, 5.MD.A.1], en: [Y4, Y5]}}
+    - {key: meas.length.convert_decimal, kind: skill, grades: [6], prereq: [meas.length.convert_all, frac.decimal.mul_div_10], name: {sk: "Prevody dĺžky s desatinnými číslami", cs: "Převody délky s desetinnými čísly", en: "Length conversions with decimals"}, curr: {cz: [MAT-MAT-002-ZV9-004], sk: [SK23-C3-GEO-3], ccss: [5.MD.A.1]}}
+  - key: meas.mass_volume
+    kind: topic
+    name: {sk: "Hmotnosť a objem", cs: "Hmotnost a objem", en: "Mass and capacity"}
+    children:
+    - {key: meas.mass_volume.mass, kind: skill, grades: [4, 5], prereq: [mul.extended.by_10_100], name: {sk: "Prevody jednotiek hmotnosti (g, dag, kg, t)", cs: "Převody jednotek hmotnosti", en: "Mass conversions"}, curr: {cz: [MAT-MAT-002-ZV5-005], sk: [SK23-C2-ZAV-2], ccss: [4.MD.A.1], en: [Y4]}}
+    - {key: meas.mass_volume.capacity, kind: skill, grades: [4, 5], prereq: [mul.extended.by_10_100], name: {sk: "Prevody jednotiek objemu (ml, dl, l, hl)", cs: "Převody jednotek objemu (ml, dl, l, hl)", en: "Capacity conversions"}, curr: {cz: [MAT-MAT-002-ZV5-005], sk: [SK23-C2-ZAV-2], ccss: [4.MD.A.1], en: [Y4]}}
+  - key: meas.area_volume_units
+    kind: topic
+    name: {sk: "Plošné a kubické jednotky", cs: "Plošné a krychlové jednotky", en: "Area and volume units"}
+    children:
+    - {key: meas.area_volume_units.area, kind: skill, grades: [6, 7], prereq: [meas.length.convert_all], name: {sk: "Prevody plošných jednotiek", cs: "Převody plošných jednotek", en: "Area unit conversions"}, legacy: ["Plosne, kubicke a litrove prevody", "Plošné"], curr: {cz: [MAT-MAT-002-ZV9-004], sk: [SK23-C2-GEO-4, SK23-C3-GEO-3]}, knowledge_type: procedural, misconceptions: [{id: linear_factor_for_area, example: "1 m² = 100 cm²"}]}
+    - {key: meas.area_volume_units.volume, kind: skill, grades: [7], prereq: [meas.area_volume_units.area, meas.mass_volume.capacity], name: {sk: "Prevody kubických a litrových jednotiek", cs: "Převody krychlových jednotek a litrů", en: "Volume units and litres"}, legacy: ["Plosne, kubicke a litrove prevody"], curr: {cz: [MAT-MAT-002-ZV9-004], sk: [SK23-C3-GEO-3]}}
+  - key: meas.time
+    kind: topic
+    name: {sk: "Čas", cs: "Čas", en: "Time"}
+    children:
+    - {key: meas.time.read_clock, kind: skill, grades: [1, 2], prereq: [num.count.skip], name: {sk: "Čítanie času na hodinách", cs: "Čtení času na hodinách", en: "Read a clock"}, curr: {cz: [MAT-MAT-002-ZV9-006], sk: [SK23-C1-ZAV-2], ccss: [1.MD.B.3, 2.MD.C.7], en: [Y2]}}
+    - {key: meas.time.convert, kind: skill, grades: [4, 5], prereq: [meas.time.read_clock, mul.tables.all], name: {sk: "Prevody jednotiek času", cs: "Převody jednotek času", en: "Time conversions"}, legacy: ["Prevody času"], curr: {cz: [MAT-MAT-002-ZV9-006], sk: [SK23-C2-ZAV-2], ccss: [4.MD.A.1], en: [Y4]}}
+    - {key: meas.time.duration, kind: skill, grades: [4, 5], prereq: [meas.time.convert], name: {sk: "Časové intervaly (od – do)", cs: "Časové intervaly", en: "Elapsed time"}, curr: {cz: [MAT-MAT-002-ZV9-006], sk: [SK23-C2-ZAV-2], ccss: [3.MD.A.1]}}
+  - key: meas.money
+    kind: topic
+    name: {sk: "Peniaze", cs: "Peníze", en: "Money"}
+    children:
+    - {key: meas.money.calc, kind: skill, grades: [1, 2, 3], prereq: [add.within_100.no_bridge], name: {sk: "Počítanie s peniazmi", cs: "Počítání s penězi", en: "Money calculations"}, curr: {sk: [SK23-C1-ZAV-2], ccss: [2.MD.C.8], en: [Y2, Y3]}}
+
+# =====================================================================
+- key: geo
+  kind: strand
+  name: {sk: "Geometria a meranie", cs: "Geometrie a měření", en: "Geometry"}
+  # Aritmation is a drill app with typed/spoken numeric answers, so only calculable geometry is in scope for now.
+  # Constructions, recognition of shapes and spatial reasoning are left as placeholders.
+  children:
+  - key: geo.perimeter_area
+    kind: topic
+    name: {sk: "Obvod a obsah", cs: "Obvod a obsah", en: "Perimeter and area"}
+    children:
+    - {key: geo.perimeter_area.perimeter_rect, kind: skill, grades: [3, 4], prereq: [add.within_100.bridge_10], name: {sk: "Obvod štvorca, obdĺžnika, trojuholníka", cs: "Obvod čtverce, obdélníku, trojúhelníku", en: "Perimeter of polygons"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C2-GEO-4], ccss: [3.MD.D.8], en: [Y3]}}
+    - {key: geo.perimeter_area.area_rect, kind: skill, grades: [4, 5], prereq: [mul.tables.all], name: {sk: "Obsah štvorca a obdĺžnika", cs: "Obsah čtverce a obdélníku", en: "Area of rectangles"}, curr: {cz: [MAT-MAT-002-ZV5-005, MAT-MAT-002-ZV9-005], sk: [SK23-C2-GEO-4], ccss: [3.MD.C.7, 4.MD.A.3], en: [Y4, Y5]}}
+    - {key: geo.perimeter_area.area_triangle_quad, kind: skill, grades: [7], prereq: [geo.perimeter_area.area_rect, frac.decimal.mul_div], name: {sk: "Obsah trojuholníka, rovnobežníka, lichobežníka", cs: "Obsah trojúhelníku, rovnoběžníku, lichoběžníku", en: "Area of triangles and quadrilaterals"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [6.G.A.1]}}
+    - {key: geo.perimeter_area.circle, kind: skill, grades: [8], prereq: [geo.perimeter_area.area_rect, pow.square, frac.decimal.mul_div], name: {sk: "Obvod a obsah kruhu", cs: "Obvod a obsah kruhu", en: "Circumference and area of a circle"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [7.G.B.4]}}
+  - key: geo.angles
+    kind: topic
+    name: {sk: "Uhly", cs: "Úhly", en: "Angles"}
+    children:
+    - {key: geo.angles.calc, kind: skill, grades: [6, 7], prereq: [add.within_1000.mental], name: {sk: "Výpočty s uhlami (súčet uhlov v trojuholníku, vedľajšie uhly)", cs: "Výpočty s úhly", en: "Angle calculations"}, curr: {cz: [MAT-MAT-003-ZV9-007], sk: [SK23-C2-GEO-3, SK23-C3-GEO-3], ccss: [7.G.B.5, 8.G.A.5]}}
+    - {key: geo.angles.degrees_minutes, kind: skill, grades: [6, 7], prereq: [geo.angles.calc, meas.time.convert], name: {sk: "Stupne a minúty", cs: "Stupně a minuty", en: "Degrees and minutes"}, curr: {sk: [SK23-C2-GEO-3]}}
+  - key: geo.pythagoras
+    kind: topic
+    name: {sk: "Pytagorova veta", cs: "Pythagorova věta", en: "Pythagorean theorem"}
+    children:
+    - {key: geo.pythagoras.hypotenuse, kind: skill, grades: [8], prereq: [pow.square, pow.square_root], name: {sk: "Výpočet prepony", cs: "Výpočet přepony", en: "Find the hypotenuse"}, legacy: ["Pytagorova veta", "Pythagorova věta"], curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [8.G.B.7]}}
+    - {key: geo.pythagoras.leg, kind: skill, grades: [8], prereq: [geo.pythagoras.hypotenuse], name: {sk: "Výpočet odvesny", cs: "Výpočet odvěsny", en: "Find a leg"}, legacy: ["Pytagorova veta", "Pythagorova věta"], curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [8.G.B.7]}}
+    - {key: geo.pythagoras.applied, kind: skill, grades: [8, 9], prereq: [geo.pythagoras.leg], name: {sk: "Pytagorova veta v úlohách", cs: "Pythagorova věta v úlohách", en: "Pythagoras in context"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [8.G.B.7, 8.G.B.8]}}
+  - key: geo.solids
+    kind: topic
+    name: {sk: "Telesá", cs: "Tělesa", en: "Solids"}
+    children:
+    - {key: geo.solids.cuboid, kind: skill, grades: [5, 6], prereq: [geo.perimeter_area.area_rect], name: {sk: "Objem a povrch kocky a kvádra", cs: "Objem a povrch krychle a kvádru", en: "Volume/surface of cubes and cuboids"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C2-GEO-4, SK23-C3-GEO-3], ccss: [5.MD.C.5, 6.G.A.2]}}
+    - {key: geo.solids.prism_cylinder, kind: skill, grades: [8, 9], prereq: [geo.solids.cuboid, geo.perimeter_area.circle], name: {sk: "Objem a povrch hranola a valca", cs: "Objem a povrch hranolu a válce", en: "Prisms and cylinders"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [8.G.C.9]}}
+    - {key: geo.solids.pyramid_cone_sphere, kind: skill, grades: [9], prereq: [geo.solids.prism_cylinder], name: {sk: "Ihlan, kužeľ, guľa", cs: "Jehlan, kužel, koule", en: "Pyramids, cones, spheres"}, curr: {cz: [MAT-MAT-002-ZV9-005], sk: [SK23-C3-GEO-3], ccss: [8.G.C.9]}}
+
+# =====================================================================
+- key: data
+  kind: strand
+  name: {sk: "Údaje, kombinatorika, pravdepodobnosť", cs: "Data, kombinatorika, pravděpodobnost", en: "Data, combinatorics, probability"}
+  children:
+  - {key: data.mean_median, kind: skill, grades: [5, 6, 7], prereq: [mul.extended.written_div_by_1digit], name: {sk: "Aritmetický priemer, medián, modus", cs: "Aritmetický průměr, medián, modus", en: "Mean, median, mode"}, curr: {cz: [MAT-MAT-004-ZV9-012], sk: [SK23-C2-ZAV-5, SK23-C3-ZAV-6], ccss: [6.SP.B.5c], en: [Y6]}}
+  - {key: data.combinatorics_count, kind: skill, grades: [3, 4, 5, 6, 7, 8, 9], prereq: [mul.tables.all], name: {sk: "Počet možností (kombinatorika)", cs: "Počet možností (kombinatorika)", en: "Counting possibilities"}, curr: {cz: [MAT-MAT-004-ZV5-011, MAT-MAT-004-ZV9-014], sk: [SK23-C1-ZAV-3, SK23-C2-ZAV-3, SK23-C3-ZAV-4]}}
+  - {key: data.probability_basic, kind: skill, grades: [7, 8, 9], prereq: [frac.fraction.equivalent], name: {sk: "Pravdepodobnosť jednoduchého javu", cs: "Pravděpodobnost jednoduchého jevu", en: "Probability of a simple event"}, curr: {cz: [MAT-MAT-004-ZV9-013], sk: [SK23-C3-ZAV-5], ccss: [7.SP.C.5, 7.SP.C.7]}}
+  - {key: data.read_chart, kind: skill, grades: [2, 3, 4, 5, 6], prereq: [num.compare.within_1000], name: {sk: "Čítanie údajov z tabuľky a diagramu", cs: "Čtení dat z tabulky a grafu", en: "Read tables and charts"}, curr: {cz: [MAT-MAT-004-ZV5-009, MAT-MAT-004-ZV9-011], sk: [SK23-C1-ZAV-5, SK23-C2-ZAV-5]}}
+
+# =====================================================================
+- key: prob
+  kind: strand
+  name: {sk: "Slovné úlohy", cs: "Slovní úlohy", en: "Word problems"}
+  # Word problems are tagged with BOTH a content leaf (e.g. add.within_100.bridge_10) and one prob.* leaf
+  # describing the problem STRUCTURE (schema). Schema categories follow the change/combine/compare
+  # (additive) and equal-groups/comparison (multiplicative) schemas used in schema-based instruction research.
+  children:
+  - {key: prob.additive.change, kind: skill, grades: [1, 2, 3], name: {sk: "Zmena (pribudlo/ubudlo)", cs: "Změna (přibylo/ubylo)", en: "Change (join/separate)"}, curr: {ccss: [1.OA.A.1, 2.OA.A.1]}}
+  - {key: prob.additive.combine, kind: skill, grades: [1, 2, 3], name: {sk: "Časť – celok", cs: "Část – celek", en: "Combine (part–whole)"}, curr: {ccss: [1.OA.A.1, 2.OA.A.1]}}
+  - {key: prob.additive.compare, kind: skill, grades: [1, 2, 3], name: {sk: "Porovnávanie (o koľko viac/menej)", cs: "Porovnávání (o kolik více/méně)", en: "Compare (how many more/less)"}, curr: {ccss: [1.OA.A.1, 2.OA.A.1]}}
+  - {key: prob.multiplicative.equal_groups, kind: skill, grades: [2, 3, 4], name: {sk: "Rovnaké skupiny", cs: "Stejné skupiny", en: "Equal groups"}, curr: {ccss: [3.OA.A.3]}}
+  - {key: prob.multiplicative.compare, kind: skill, grades: [3, 4], name: {sk: "Koľkokrát viac/menej", cs: "Kolikrát více/méně", en: "Times as many"}, curr: {ccss: [4.OA.A.2]}}
+  - {key: prob.rate_proportion, kind: skill, grades: [6, 7, 8, 9], name: {sk: "Úmernosť, rýchlosť, práca", cs: "Úměrnost, rychlost, práce", en: "Rate, proportion, work"}, curr: {cz: [MAT-MAT-005-ZV9-016], ccss: [7.RP.A.3]}}
+  - {key: prob.multi_step, kind: skill, grades: [3, 4, 5, 6, 7, 8, 9], name: {sk: "Viackrokové úlohy", cs: "Vícekrokové úlohy", en: "Multi-step problems"}, curr: {cz: [MAT-MAT-001-ZV5-001], ccss: [4.OA.A.3]}}
+  - {key: prob.equation_model, kind: skill, grades: [7, 8, 9], prereq: [alg.equation.two_step], name: {sk: "Riešenie úlohy pomocou rovnice", cs: "Řešení úlohy pomocí rovnice", en: "Model a problem with an equation"}, curr: {cz: [MAT-MAT-005-ZV9-018], sk: [SK23-C3-ZAV-1], ccss: [7.EE.B.4]}}
+
+# =====================================================================
+# PROCESS / LEARNING SKILLS — secondary tags, never the primary skill of an exercise.
+# They let us see HOW a pupil performs, independent of WHAT topic (e.g. "accurate but slow" =
+# retrieval not automatic yet; "fails only on multi-step" = working-memory/planning load).
+- key: proc
+  kind: strand
+  name: {sk: "Procesné a učebné zručnosti", cs: "Procesní a učební dovednosti", en: "Process and learning skills"}
+  children:
+  - key: proc.fluency
+    kind: topic
+    name: {sk: "Plynulosť", cs: "Plynulost", en: "Fluency"}
+    children:
+    - {key: proc.fluency.fact_retrieval, kind: skill, name: {sk: "Vybavenie spojov spamäti", cs: "Vybavení spojů zpaměti", en: "Fact retrieval (automaticity)"}}
+    - {key: proc.fluency.derived_strategy, kind: skill, name: {sk: "Odvodzovanie zo známych spojov", cs: "Odvozování ze známých spojů", en: "Derived-fact strategy"}}
+    - {key: proc.fluency.written_algorithm, kind: skill, name: {sk: "Písomný algoritmus", cs: "Písemný algoritmus", en: "Written algorithm"}}
+  - key: proc.reasoning
+    kind: topic
+    name: {sk: "Uvažovanie", cs: "Uvažování", en: "Reasoning"}
+    children:
+    - {key: proc.reasoning.estimation, kind: skill, name: {sk: "Odhad výsledku", cs: "Odhad výsledku", en: "Estimation"}}
+    - {key: proc.reasoning.inverse_check, kind: skill, name: {sk: "Skúška správnosti (inverzná operácia)", cs: "Zkouška správnosti", en: "Checking with the inverse operation"}}
+    - {key: proc.reasoning.structure, kind: skill, name: {sk: "Využitie vlastností operácií (komutatívnosť, distributívnosť)", cs: "Využití vlastností operací", en: "Using properties of operations"}}
+    - {key: proc.reasoning.multi_step_planning, kind: skill, name: {sk: "Plánovanie viacerých krokov", cs: "Plánování více kroků", en: "Multi-step planning"}}
+  - key: proc.representation
+    kind: topic
+    name: {sk: "Reprezentácie a jazyk", cs: "Reprezentace a jazyk", en: "Representations and language"}
+    children:
+    - {key: proc.representation.symbolic, kind: skill, name: {sk: "Symbolický zápis", cs: "Symbolický zápis", en: "Symbolic notation"}}
+    - {key: proc.representation.verbal_reading, kind: skill, name: {sk: "Porozumenie textu úlohy", cs: "Porozumění textu úlohy", en: "Reading a word problem"}}
+    - {key: proc.representation.spoken_answer, kind: skill, name: {sk: "Ústna odpoveď (hlas)", cs: "Ústní odpověď (hlas)", en: "Spoken answer"}}
+    - {key: proc.representation.visual_model, kind: skill, name: {sk: "Obrázok, číselná os, model", cs: "Obrázek, číselná osa, model", en: "Visual model / number line"}}
