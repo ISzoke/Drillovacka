@@ -2,6 +2,10 @@
 
 Status: draft, 2026-12-16. Sources with links are in [`sources.md`](sources.md).
 
+**Focus (decided 2026-12-16): the Czech curriculum.** Slovak material below is kept but parked.
+The Czech vs. England comparison, including evidence on Czech performance and the Hejný method, is in
+[`cz-vs-england.md`](cz-vs-england.md).
+
 ## Short answer: is there an accessible, detailed definition per country?
 
 | Country | Current official document | Granularity | Codes? | Machine-readable? | Status / dates |
@@ -12,7 +16,7 @@ Status: draft, 2026-12-16. Sources with links are in [`sources.md`](sources.md).
 | **Czechia (new)** | Revised RVP ZV (2025), Matematika a její aplikace | **32 outcomes**: 13 at end of grade 5, 19 at end of grade 9, in 5 strands | **Yes**, e.g. `MAT-MAT-001-ZV5-001` | Web portal (prohlednout.rvp.cz) + PDF. No public API found | Voluntary from 1. 9. 2025, **mandatory 1. 9. 2028** (grades 1 and 6), fully by 2032 |
 | **Czechia (old)** | RVP ZV (2007, last amended 2021/2023) | Outcomes per period: end of grade 3, 5 and 9, plus a 2nd-stage curriculum (učivo) list | **Yes**, e.g. `M-3-1-01`, `M-5-1-01`, `M-9-1-01` | PDF | What most schools teach today, until 2028–2032 |
 | **Czechia (exams)** | CERMAT Jednotná přijímací zkouška – specifikace požadavků (math) | Topic list with sub-items | Partial | PDF | Annual, relevant for grade 9 |
-| **England** | National Curriculum 2014, mathematics programmes of study (KS1–KS4), plus DfE 2020 non-statutory guidance with **ready-to-progress criteria** | **Per year** (Y1–Y6), per key stage for KS3 | RtP criteria have codes, e.g. `3NF-2` | HTML on gov.uk | A new national curriculum is due to be **published spring 2027, taught from September 2028** |
+| **England** | National Curriculum 2014, mathematics programmes of study (KS1–KS4), plus DfE 2020 non-statutory guidance with **ready-to-progress criteria** | **Per year** (Y1–Y6), per key stage for KS3 | RtP criteria have codes, e.g. `3NF-2` | HTML on gov.uk; draft 2028 text on nationalcurriculum.uk | **Draft 2028 curriculum published 30 Nov 2026**, consultation to 7 Feb 2027, final summer 2027, taught from Sept 2028. See [`cz-vs-england.md`](cz-vs-england.md) |
 | **USA** | Common Core State Standards for Mathematics (2010), adopted with edits by most states | **Per grade** K–8, high-school conceptual categories, a few hundred standards in clusters | **Yes**, e.g. `3.OA.C.7` | **Yes**: 1EdTech CASE, and the Learning Commons Knowledge Graph (open JSONL/API/MCP) with crosswalks, ~6,000 math learning components and the Coherence Map | Stable |
 
 **Takeaway.**
@@ -25,8 +29,8 @@ Status: draft, 2026-12-16. Sources with links are in [`sources.md`](sources.md).
 - **The US (CCSS)** is the only one with an open, machine-readable graph (standards, prerequisites,
   learning components, misconceptions). That makes it the best "reference spine" for cross-checking
   our prerequisites, even though our users aren't in the US.
-- **England** is in transition (new curriculum 2028). The 2020 ready-to-progress criteria are the most
-  useful part for a fluency app, because they're explicitly about number facts and fluency per year.
+- **England** is in transition: the draft 2028 curriculum is out for consultation. Its year-by-year
+  statements and explicit fluency goals make it the most useful granularity reference for a fluency app.
 
 ## Files here
 
