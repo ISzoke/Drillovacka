@@ -30,6 +30,7 @@ const generate = async () => {
     const data = await teacherGenerateMoreExamplesPreview(authStore.id, props.taskId, description.value, count.value);
     examples.value = (data.examples || []).map(e => ({
       example: e.example, input_type: e.input_type, answer: e.answer,
+      pool_exercise_id: e.pool_exercise_id ?? null,
     }));
   } catch (e) {
     error.value = e?.response?.data?.error || t('errorGenerating');

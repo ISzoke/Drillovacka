@@ -82,6 +82,13 @@ class Example(models.Model):
     # auto-derived from a Task's grade_levels, the teacher sets it themselves.
     grade = models.IntegerField(null=True, blank=True)
 
+    # Set when this example was created from a stored AI-generated exercise
+    # (see GeneratedExercise), so skill tags and quality signals can be shared.
+    generated_from = models.ForeignKey(
+        'GeneratedExercise', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='examples'
+    )
+
 class Step(models.Model):
     example = models.ForeignKey(Example, on_delete=models.CASCADE, related_name='steps')
     text = models.TextField()
@@ -451,6 +458,13 @@ class GeneratedTaskBatch(models.Model):
     created_task = models.ForeignKey(
         Task, null=True, blank=True,
         on_delete=models.SET_NULL, related_name='generated_batch'
+    )
+    # True when the examples came from stored exercises (no Gemini call).
+    # Such batches do not count against DAILY_GENERATION_LIMIT.
+    from_pool = models.BooleanField(default=False)
+    generation_request = models.ForeignKey(
+        'GenerationRequest', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='batches'
     )
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
@@ -841,3 +855,89 @@ class PrintEvent(models.Model):
 
     def __str__(self):
         return f"{self.kind} print ({self.item_count} items) at {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class GenerationRequest(models.Model):
+    """
+    One row per distinct AI generation request, identified by a normalized key
+    (mode, task type, grade, language, normalized description, and the sada for
+    "generate more"). Its GeneratedExercise rows form a pool that is reused
+    instead of calling Gemini again. See api/generators/exercise_pool.py.
+    """
+    MODE_CHOICES = [
+        ('student_free', 'Student free-hand'),
+        ('teacher', 'Teacher task'),
+        ('teacher_more', 'Teacher generate more'),
+    ]
+
+    key = models.CharField(max_length=64, unique=True)  # sha256 of the normalized params
+    mode = models.CharField(max_length=20, choices=MODE_CHOICES)
+    task_type = models.CharField(max_length=20, blank=True, default='')
+    grade = models.IntegerField(null=True, blank=True)
+    language = models.CharField(max_length=5, default='sk')
+    description = models.TextField()             # first original wording seen
+    normalized_description = models.TextField()
+    reference_task = models.ForeignKey(
+        Task, null=True, blank=True,
+        on_delete=models.CASCADE, related_name='generation_requests'
+    )
+
+    # Task-level fields from the first AI answer, reused on pool hits.
+    task_name = models.CharField(max_length=255, blank=True, default='')
+    form = models.CharField(max_length=20, blank=True, default='classic')
+
+    ai_call_count = models.PositiveIntegerField(default=0)
+    pool_hit_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['mode', 'language', 'grade'])]
+
+    def __str__(self):
+        return f"GenerationRequest #{self.pk} {self.mode} {self.language} g{self.grade}: {self.description[:40]}"
+
+
+class GeneratedExercise(models.Model):
+    """
+    One stored AI-generated exercise. Reused across requests with the same
+    GenerationRequest key, so Gemini is not called again for the same thing.
+
+    `skills` is the hook for the skill/subskill tree: empty for now, to be
+    filled by tagging (manual or automatic) once the taxonomy exists.
+    """
+    SOURCE_CHOICES = [
+        ('ai', 'AI generated'),
+        ('import', 'Imported'),
+    ]
+
+    request = models.ForeignKey(GenerationRequest, on_delete=models.CASCADE, related_name='exercises')
+    example = models.CharField(max_length=255)
+    input_type = models.CharField(max_length=20)
+    answer = models.CharField(max_length=255)
+    language = models.CharField(max_length=5, default='sk')
+    grade = models.IntegerField(null=True, blank=True)
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default='ai')
+
+    skills = models.ManyToManyField(Skill, blank=True, related_name='generated_exercises')
+
+    # Admins can switch off a bad exercise so it is never served again.
+    is_active = models.BooleanField(default=True)
+    times_served = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['request', 'example', 'answer'], name='uniq_generated_exercise_per_request'),
+        ]
+
+    def as_dict(self):
+        return {
+            'example': self.example,
+            'input_type': self.input_type,
+            'answer': self.answer,
+            'pool_exercise_id': self.id,
+        }
+
+    def __str__(self):
+        return f"GeneratedExercise #{self.pk}: {self.example[:40]} = {self.answer}"

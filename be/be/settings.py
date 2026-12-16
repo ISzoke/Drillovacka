@@ -24,6 +24,9 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 AZURE_API_KEY = os.getenv('AZURE_API_KEY')
 AZURE_REGION = os.getenv('AZURE_REGION')
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+# Stored AI exercises are reused once a request's pool holds this many times
+# the requested count (see api/generators/exercise_pool.py).
+AI_POOL_TARGET_FACTOR = int(os.getenv('AI_POOL_TARGET_FACTOR', '3'))
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-3zibbwj&l%j)_dh%+*tr*xvx^uun)z3=bcq35ps#d7p%ktvzgz')

@@ -3668,6 +3668,7 @@ def _serialize_batch(batch):
 
 
 DAILY_GENERATION_LIMIT = 5
+STUDENT_GENERATION_COUNT = 10  # generate_free always asks Gemini for 10
 
 
 @api_view(['GET'])
@@ -3685,6 +3686,7 @@ def generation_quota(request):
     used = GeneratedTaskBatch.objects.filter(
         student_id=student_id,
         created_at__date=today,
+        from_pool=False,
     ).count()
     remaining = max(0, DAILY_GENERATION_LIMIT - used)
     return Response({'used': used, 'limit': DAILY_GENERATION_LIMIT, 'remaining': remaining})
@@ -3694,10 +3696,13 @@ def generation_quota(request):
 def generate_examples(request):
     """
     System 1: AI Free Hand.
-    Calls Gemini with the student's description and returns generated examples.
+    Returns examples for the student's description: from stored AI-generated
+    exercises when the pool for this request is big enough, otherwise from a
+    new Gemini call (stored for reuse). See generators/exercise_pool.py.
     Requires a logged-in student (no anonymous sessions).
     """
     from .generators.ai_free_generator import generate_free
+    from .generators import exercise_pool
 
     student_id = request.data.get('student_id')
     if not student_id:
@@ -3708,17 +3713,15 @@ def generate_examples(request):
     except Student.DoesNotExist:
         return Response({'error': 'Student not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-    # Daily limit check
+    # Daily limit counts only real Gemini calls; once it is used up the
+    # student can still get stored exercises (see below).
     today = timezone.now().date()
     used_today = GeneratedTaskBatch.objects.filter(
         student=student,
         created_at__date=today,
+        from_pool=False,
     ).count()
-    if used_today >= DAILY_GENERATION_LIMIT:
-        return Response(
-            {'error': f'Denný limit {DAILY_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
+    quota_left = used_today < DAILY_GENERATION_LIMIT
 
     description = (request.data.get('description') or '').strip()
     if not description:
@@ -3740,20 +3743,40 @@ def generate_examples(request):
         except ExampleRequest.DoesNotExist:
             pass
 
+    gen_request = exercise_pool.resolve_request(
+        mode='student_free', description=description, language='sk', grade=grade,
+    )
+    # Don't hand the student exercises they already got for this same request.
+    seen_texts = Example.objects.filter(
+        task__generated_batch__student=student,
+        task__generated_batch__generation_request=gen_request,
+    ).values_list('example', flat=True)
+
     try:
-        raw_json = generate_free(description, grade)
+        result = exercise_pool.take_or_generate(
+            gen_request, STUDENT_GENERATION_COUNT,
+            lambda count: generate_free(description, grade),
+            exclude_texts=seen_texts, allow_generate=quota_left,
+        )
     except ValueError as e:
         return Response({'error': str(e)}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
     except RuntimeError as e:
         return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    if result is None:
+        return Response(
+            {'error': f'Denný limit {DAILY_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    raw_json = result.as_dict()
+    raw_json['grade'] = grade
 
     grade_group = _grade_to_group(grade)
 
     with transaction.atomic():
         # Create private Task + Examples + Answers immediately so student can practice
         task = Task.objects.create(
-            name=raw_json.get('task_name', 'Vygenerovaná úloha'),
-            form=raw_json.get('form', 'classic'),
+            name=raw_json.get('task_name') or 'Vygenerovaná úloha',
+            form=raw_json.get('form') or 'classic',
             is_private=True,
             owner_student=student,
         )
@@ -3775,6 +3798,7 @@ def generate_examples(request):
                 example=ex_text,
                 input_type=input_type,
                 task=task,
+                generated_from_id=ex_data.get('pool_exercise_id'),
             )
             Answer.objects.create(example=ex_obj, answer=answer_text)
 
@@ -3788,12 +3812,15 @@ def generate_examples(request):
             raw_json=raw_json,
             status='preview',
             created_task=task,
+            from_pool=result.from_pool,
+            generation_request=gen_request,
         )
 
     return Response({
         'batch_id': batch.id,
         'task_id': task.id,
         'raw_json': raw_json,
+        'from_pool': result.from_pool,
     }, status=status.HTTP_201_CREATED)
 
 
@@ -4910,6 +4937,24 @@ def _teacher_generation_quota_remaining(teacher, kind='task'):
     return max(0, limit - used_today)
 
 
+def _pooled_teacher_task(task_type, count, description, language, fresh, allow_generate):
+    """One task type via the exercise pool. Returns a PoolResult or None (quota used up, pool can't serve)."""
+    from .generators.teacher_generator import generate_teacher_task
+    from .generators import exercise_pool
+    gen_request = exercise_pool.resolve_request(
+        mode='teacher', description=description, language=language, task_type=task_type,
+    )
+    return exercise_pool.take_or_generate(
+        gen_request, count,
+        lambda n: generate_teacher_task(task_type, n, description, language),
+        fresh=fresh, allow_generate=allow_generate,
+    )
+
+
+def _truthy(value):
+    return value in (True, 1) or str(value).lower() in ('1', 'true', 'yes')
+
+
 @api_view(['POST'])
 def teacher_generate_task_preview(request):
     teacher_id = request.data.get('teacher_id')
@@ -4921,11 +4966,9 @@ def teacher_generate_task_preview(request):
     except Teacher.DoesNotExist:
         return Response({'error': 'Teacher not found'}, status=status.HTTP_404_NOT_FOUND)
 
-    if _teacher_generation_quota_remaining(teacher) <= 0:
-        return Response(
-            {'error': f'Denný limit {DAILY_TEACHER_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
+    # Stored exercises cost nothing, so the quota only gates new Gemini calls.
+    quota_left = _teacher_generation_quota_remaining(teacher) > 0
+    fresh = _truthy(request.data.get('fresh'))
 
     task_type = request.data.get('type', 'arithmetic')
     try:
@@ -4943,23 +4986,51 @@ def teacher_generate_task_preview(request):
         segments = (request.data.get('segments', []) or [])[:MAX_MIX_SEGMENTS]
         if not segments:
             return Response({'error': 'segments are required for mix type'}, status=status.HTTP_400_BAD_REQUEST)
-        from .generators.teacher_generator import generate_teacher_task_mix
-        try:
-            data = generate_teacher_task_mix(segments, description, language)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
-        except RuntimeError as e:
-            return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        from .generators.teacher_generator import FALLBACK_WORKSHEET_PREFIX
+        # Same as generate_teacher_task_mix, but each segment goes through the pool.
+        plan = []
+        for seg in segments:
+            try:
+                seg_count = min(max(int(seg.get('count', 5)), 1), 30)
+            except (TypeError, ValueError, AttributeError):
+                seg_count = 5
+            seg_type = seg.get('type', 'arithmetic') if isinstance(seg, dict) else 'arithmetic'
+            plan.append((seg_type, seg_count))
     else:
-        from .generators.teacher_generator import generate_teacher_task
-        try:
-            data = generate_teacher_task(task_type, count, description, language)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
-        except RuntimeError as e:
-            return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        plan = [(task_type, count)]
 
-    TeacherGenerationEvent.objects.create(teacher=teacher)
+    results = []
+    try:
+        for seg_type, seg_count in plan:
+            result = _pooled_teacher_task(seg_type, seg_count, description, language, fresh, quota_left)
+            if result is None:
+                return Response(
+                    {'error': f'Denný limit {DAILY_TEACHER_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            results.append(result)
+    except ValueError as e:
+        return Response({'error': str(e)}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+    except RuntimeError as e:
+        return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+    from_pool = all(r.from_pool for r in results)
+    if task_type == 'mix':
+        prefix = FALLBACK_WORKSHEET_PREFIX.get(language, FALLBACK_WORKSHEET_PREFIX['sk'])
+        data = {
+            'task_name': results[0].task_name or f'{prefix} – {description[:40]}',
+            'form': 'classic',
+            'examples': [ex for r in results for ex in r.examples],
+        }
+    else:
+        data = results[0].as_dict()
+        if not data['task_name']:
+            from .generators.teacher_generator import FALLBACK_TASK_NAME
+            data['task_name'] = FALLBACK_TASK_NAME.get(language, FALLBACK_TASK_NAME['sk'])
+    data['from_pool'] = from_pool
+
+    if not from_pool:
+        TeacherGenerationEvent.objects.create(teacher=teacher)
     return Response(data)
 
 
@@ -5010,7 +5081,10 @@ def teacher_save_task(request):
             answer_text = str(ex_data.get('answer', '')).strip()
             if not ex_text or not answer_text:
                 continue
-            ex = Example.objects.create(example=ex_text, input_type=input_type, task=task, owner_teacher=teacher)
+            ex = Example.objects.create(
+                example=ex_text, input_type=input_type, task=task, owner_teacher=teacher,
+                generated_from_id=_pool_exercise_id(ex_data, ex_text, answer_text),
+            )
             Answer.objects.create(example=ex, answer=answer_text)
 
     # Save prompt + result JSON locally and upload to MEGA (background, only for AI-generated tasks)
@@ -5024,6 +5098,20 @@ def teacher_save_task(request):
         ).start()
 
     return Response({'task_id': task.id, 'task_name': task.name}, status=status.HTTP_201_CREATED)
+
+
+def _pool_exercise_id(ex_data, ex_text, answer_text):
+    """Pool row an example came from, if the client sent back pool_exercise_id
+    and the teacher did not edit the text or answer in the preview."""
+    from .models import GeneratedExercise
+    pool_id = ex_data.get('pool_exercise_id')
+    try:
+        pool_id = int(pool_id)
+    except (TypeError, ValueError):
+        return None
+    if GeneratedExercise.objects.filter(id=pool_id, example=ex_text, answer=answer_text).exists():
+        return pool_id
+    return None
 
 
 # ─── Teacher Example Library ─────────────────────────────────────────────────
@@ -5292,11 +5380,9 @@ def teacher_generate_more_examples_preview(request, task_id):
         return Response({'error': 'Not authorized'}, status=status.HTTP_403_FORBIDDEN)
     teacher = Teacher.objects.get(id=int(teacher_id))
 
-    if _teacher_generation_quota_remaining(teacher) <= 0:
-        return Response(
-            {'error': f'Denný limit {DAILY_TEACHER_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
+    # Stored exercises cost nothing, so the quota only gates new Gemini calls.
+    quota_left = _teacher_generation_quota_remaining(teacher) > 0
+    fresh = _truthy(request.data.get('fresh'))
 
     description = (request.data.get('description') or '').strip()
     if not description:
@@ -5318,14 +5404,30 @@ def teacher_generate_more_examples_preview(request, task_id):
     fallback_type = 'word' if task.form == 'word-problem' else 'arithmetic'
 
     from .generators.teacher_generator import generate_teacher_task_more
+    from .generators import exercise_pool
+    gen_request = exercise_pool.resolve_request(
+        mode='teacher_more', description=description, language=language, reference_task=task,
+    )
+    # Never offer examples the sada already contains.
+    existing_texts = task.example_set.values_list('example', flat=True)
     try:
-        data = generate_teacher_task_more(reference_examples, count, description, fallback_type, language)
+        result = exercise_pool.take_or_generate(
+            gen_request, count,
+            lambda n: generate_teacher_task_more(reference_examples, n, description, fallback_type, language),
+            exclude_texts=existing_texts, fresh=fresh, allow_generate=quota_left,
+        )
     except ValueError as e:
         return Response({'error': str(e)}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
     except RuntimeError as e:
         return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-    TeacherGenerationEvent.objects.create(teacher=teacher)
-    return Response(data)
+    if result is None:
+        return Response(
+            {'error': f'Denný limit {DAILY_TEACHER_GENERATION_LIMIT} generovaní bol dosiahnutý. Skús zajtra.', 'quota_exceeded': True},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    if not result.from_pool:
+        TeacherGenerationEvent.objects.create(teacher=teacher)
+    return Response({'examples': result.examples, 'from_pool': result.from_pool})
 
 
 @api_view(['POST'])
@@ -5349,7 +5451,10 @@ def teacher_save_generated_examples(request, task_id):
             answer_text = str(ex_data.get('answer', '')).strip()
             if not ex_text or not answer_text:
                 continue
-            ex = Example.objects.create(example=ex_text, input_type=input_type, task=task, owner_teacher=teacher)
+            ex = Example.objects.create(
+                example=ex_text, input_type=input_type, task=task, owner_teacher=teacher,
+                generated_from_id=_pool_exercise_id(ex_data, ex_text, answer_text),
+            )
             Answer.objects.create(example=ex, answer=answer_text)
             created.append(ex)
 

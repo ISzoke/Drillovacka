@@ -167,6 +167,7 @@ const generate = async () => {
       example: e.example,
       input_type: e.input_type,
       answer: e.answer,
+      pool_exercise_id: e.pool_exercise_id ?? null,
     }));
     mode.value = 'ai';
   } catch (e) {
