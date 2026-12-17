@@ -15,14 +15,14 @@ tool alive without ads**.
 1. **Fluency tools are plentiful in English, scarce in Czech and Slovak.** The best-known
    fluency-first products are English-only: XtraMath, Times Tables Rock Stars and NumBots, Reflex,
    Rocket Math, Hit the Button, 1-Minute Maths [C1–C16]. In Czech and Slovak we found no tool
-   built around fact fluency. There are broad practice platforms (Umíme to / Vieme to, Škola
-   s nadhledem, Khanova škola) and small single-topic apps [C32–C43].
+   built around fact fluency. There are broad practice platforms (Umíme to / Vieme to, Matika.in,
+   Škola s nadhledem, Khanova škola) and small single-topic apps [C32–C43, C48].
 2. **"Free, no ads, for teachers with a whole class" is rare, and getting rarer.** Most fluency
    tools charge per school (TTRS £116.80/yr, NumBots £102.20/yr, Sumdog from £210 per class,
    Reflex on quote) [C8, C9, C13, C19]. Even XtraMath, a nonprofit, now lists a free plan of
    1 account and 3 students, where an older page listed 50 students; a class now costs $80/yr
-   [C2, C3]. The truly free ones are either not fluency-focused (Khan Academy, Zearn) or have no
-   class features (1-Minute Maths, GCompris) [C16, C25, C44].
+   [C2, C3]. The truly free ones are either not fluency-focused (Khan Academy, Zearn, Matika.in)
+   or have no class features (1-Minute Maths, GCompris) [C16, C25, C44, C48].
 3. **The closest Czech competitor is Umíme to (Umíme matiku).** It is research-based (Masaryk
    University's Adaptive Learning group), used by 1,000+ schools, has speed games and class
    multiplayer, and no ads. But it covers every subject, fluency is not its central measure, and
@@ -30,16 +30,22 @@ tool alive without ads**.
    licence for families) [C32–C36]. We see it as a **neighbour more than a rival**: a teacher can
    use Umíme for topic practice and Aritmation for daily fluency. Igi used it at home and found
    it too complex for fluency (see [first-hand experience](#first-hand-experience-igi-december-2026)).
-4. **ANTON shows a free, ad-free model can reach millions in Europe**, but it has no Czech or Slovak
+4. **Matika.in is the closest Czech model to what Aritmation wants to be.** It is run by a
+   nonprofit association (Matika.in z.s.), funded by donations and sponsors, free, covers grades
+   1–9 in ten languages including Slovak, has a parent and teacher login and a print page per
+   grade [C48–C50]. It is a broad practice site built on Hejný-style task environments
+   (pyramids, snakes, buses), not a fluency tool with speed measurement, and it does have a
+   leaderboard, badges and a virtual-pet shop.
+5. **ANTON shows a free, ad-free model can reach millions in Europe**, but it has no Czech or Slovak
    and is not fluency-focused [C27, C28].
-5. **Aritmation's open spot:** free, ad-free, open-source (GPLv3), fluency-first, in Czech, Slovak
+6. **Aritmation's open spot:** free, ad-free, open-source (GPLv3), fluency-first, in Czech, Slovak
    and English, with something for each audience: practice and voice answers for kids, printable
    sheets for parents, classes and live class games (tug of war, duels, quiz) for teachers. Nobody
    we found combines these.
-6. **The main gaps against the best fluency tools** are measurable speed (per-fact time targets and
+7. **The main gaps against the best fluency tools** are measurable speed (per-fact time targets and
    a quick check), spaced daily review, a parent progress view, and early-number fluency
    (subitising, bonds to 10). See [what to borrow](#what-to-borrow).
-7. **The main risk for a donation-funded tool is running cost.** Voice answers use Azure Speech and
+8. **The main risk for a donation-funded tool is running cost.** Voice answers use Azure Speech and
    AI exercises use Gemini, which are both paid per use. Number facts need no AI at all, so most of
    the app can run on cheap procedural generation.
 
@@ -50,9 +56,23 @@ Igi used two Czech tools with their own children:
 - **Umíme to** felt like a mess: too many levels and ladders and too many kinds of achievements.
   There was some fluency practice, but it was too complex to use simply. The feature Igi missed
   most was simple: **generate many exercises and print them**.
-- **Matika.in** was a bit better. It is a Czech website for primary pupils that works with the
-  Hejný method [C46, C47]. We could not open the site from our research environment, so its
-  features are not analysed here.
+- **Matika.in** was a bit better. Checked on 17 December 2026 [C46–C50]:
+  - Run by **Matika.in z.s.**, a registered nonprofit association (IČ 04929012), since at least
+    2015. Funded by **donations** to the association's account, with past support from Raiffeisen
+    Bank and Nadace ČEZ (2016). No price, premium tier or ads mentioned.
+  - Grades 1–9, 20–50 task types per grade, many of them Hejný environments (pyramids, snakes,
+    buses, tiles, stepping), plus word problems and games (against "Matěj", races, mazes).
+  - **A print page per grade** ("Tisk úloh") where you choose how many tasks of each type to
+    print. This is the feature Igi missed in Umíme.
+  - Ten languages: Czech, Slovak, Ukrainian, English, Italian, Hungarian, German, French, Polish,
+    Russian.
+  - Accounts, a teacher and parent login, badges, a leaderboard ("Žebříček těch nejlepších"), and
+    virtual pets bought in a shop on the sister site zlatka.in.
+  - No timer or speed measure was visible on the pages we read; it is about practice, not fluency.
+
+  What to take from it: the **funding model** (a z.s. collecting donations and small sponsors)
+  and the **print page** are exactly what Igi wants for Aritmation. What Aritmation adds:
+  measured speed, voice answers, live class games and open source.
 
 This turns into product rules for Aritmation:
 
@@ -96,7 +116,7 @@ family or a single teacher with a class pays for full use.
 | **Duolingo Math** (Duolingo) [C23, C24] | Arithmetic to grade 8 inside the Duolingo app | Free with energy limits; Super $12.99/month | ? | **✔ ads** in free tier | ? | Strong habit loop, ad-funded |
 | **Matific** (Australia) [C31] | Activities and quizzes | Paid | Paid | ? | ✔ / ✔ | Commercial CZ/SK presence |
 | **Škola s nadhledem** (Fraus) [C39] | Practice tied to Fraus textbooks | ? | ? | ? | ✔ / ✘ | Publisher platform |
-| **Matika.in** [C46, C47] | Czech website for primary pupils, works with the Hejný method | ? | ? | ? | ✔ / ? | Igi found it better than Umíme for their children; not analysed (site unreachable from our environment) |
+| **Matika.in** (Matika.in z.s., nonprofit) [C46–C50] | Grades 1–9 practice built on Hejný environments, games, print page per grade; no speed measure seen | Free | Free (teacher and parent login) | ✘ ads seen; virtual-pet shop on sister site; leaderboard and badges | ✔ / ✔ (10 languages) | Closest Czech model to Aritmation's: donation-funded, free, printable. Igi found it better than Umíme |
 | **Small CZ app-store apps** (Hravá násobilka, Počítání pro prvňáky, Matika na doma, Školáček EDU) [C40–C43] | One topic or one grade | Free to 249 Kč | ✘ class features | ✘ (no ads or no data collection stated) | ✔ / ✘ | Shows demand; one developer each |
 
 ### Free and open-source
@@ -163,6 +183,7 @@ games for teachers and printouts for parents, voice answers, and open source.
 
 | Tool | How it stays free |
 |---|---|
+| Matika.in | Nonprofit association (z.s.); donations and sponsors (Raiffeisen Bank, Nadace ČEZ) [C49] |
 | XtraMath | Nonprofit; earned revenue from Pro plans; never took venture capital [C2, C4] |
 | Khan Academy, Zearn | Nonprofits funded by philanthropy and donations; Zearn also sells school accounts [C25, C26] |
 | ANTON | Free core; optional ANTON Plus; early EU support [C27, C28] |

@@ -63,6 +63,9 @@ change often; re-check before quoting them. "Vendor" means the claim comes from 
 
 | C46 | Doučujte.cz, "Procvičování matiky online pro 1. stupeň": lists Matika.in as working with the Hejný method | Matika.in | [doucujte.cz](https://www.doucujte.cz/materialy/procvicovani-matiky-online-pro-1-stupen/) |
 | C47 | MŠMT "Na dálku", math resources: lists Matika In (matika.in) as a Czech maths website for primary pupils | Matika.in | [nadalku.msmt.cz](https://nadalku.msmt.cz/cs/vzdelavaci-zdroje/matematika) |
+| C48 | Matika.in homepage (CZ): grades 1–9, task types and games per grade, print links, accounts, teacher and parent login, badges, leaderboard, pets shop on zlatka.in, 10 languages | Features | [matika.in/cs](https://www.matika.in/cs/) |
+| C49 | Matika.in, "O nás": Matika.in z.s. (IČ 04929012), team, asks for donations to the association's account, thanks Raiffeisen Bank and Nadace ČEZ (2016) | Who runs it, funding | [matika.in/cs/support.php](https://www.matika.in/cs/support.php) |
+| C50 | Matika.in print page, grade 2: about 35 task categories, "Zvol počty úloh" (choose how many tasks) | Print feature | [print3.php?grade=2](https://www.matika.in/cs/print3.php?grade=2) |
 
 ## Free and open-source
 
