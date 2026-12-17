@@ -28,7 +28,8 @@ tool alive without ads**.
    multiplayer, and no ads. But it covers every subject, fluency is not its central measure, and
    unlimited practice needs a paid licence (about 31–80 Kč per pupil per year for schools; a family
    licence for families) [C32–C36]. We see it as a **neighbour more than a rival**: a teacher can
-   use Umíme for topic practice and Aritmation for daily fluency.
+   use Umíme for topic practice and Aritmation for daily fluency. Igi used it at home and found
+   it too complex for fluency (see [first-hand experience](#first-hand-experience-igi-december-2026)).
 4. **ANTON shows a free, ad-free model can reach millions in Europe**, but it has no Czech or Slovak
    and is not fluency-focused [C27, C28].
 5. **Aritmation's open spot:** free, ad-free, open-source (GPLv3), fluency-first, in Czech, Slovak
@@ -41,6 +42,27 @@ tool alive without ads**.
 7. **The main risk for a donation-funded tool is running cost.** Voice answers use Azure Speech and
    AI exercises use Gemini, which are both paid per use. Number facts need no AI at all, so most of
    the app can run on cheap procedural generation.
+
+## First-hand experience (Igi, December 2026)
+
+Igi used two Czech tools with their own children:
+
+- **Umíme to** felt like a mess: too many levels and ladders and too many kinds of achievements.
+  There was some fluency practice, but it was too complex to use simply. The feature Igi missed
+  most was simple: **generate many exercises and print them**.
+- **Matika.in** was a bit better. It is a Czech website for primary pupils that works with the
+  Hejný method [C46, C47]. We could not open the site from our research environment, so its
+  features are not analysed here.
+
+This turns into product rules for Aritmation:
+
+| Rule (Igi) | Aritmation today (`main`, 44044d9) | What it means |
+|---|---|---|
+| **Only a donate button.** No ads, no paid tiers. | No ads and no paid tiers. No donate button yet. | Add one donate link on adult pages (parent, teacher, footer), never inside a child's practice. |
+| **Pupils see their own progress; ranking is not the point.** | A leaderboard page and a by-grade leaderboard exist (`/leaderboard`, `gamification/leaderboard/`), alongside progress pages (`/progress`). | Take the leaderboard out of the main navigation, or make it opt-in per class by the teacher and off by default. Show personal progress instead: "your time on ×7 went from 5.1 s to 2.8 s", facts mastered this week. |
+| **Voice input,** so fluency is not limited by typing speed. | Voice answers exist (Azure Speech over a WebSocket). | Keep it as a core feature. Typing speed is a real confound for young children, so a fluency time measured by voice is fairer. Control the per-use cost (see below). |
+| **Keep it simple.** | XP, badges, streaks, leaderboards, duels, tug of war, quiz. | Few reward types, one clear progress view. Avoid Umíme-style ladders of levels and many achievement kinds. |
+| **Generate many exercises and print them.** | Teacher print takes 3–30 items per section; the parent sheet takes up to 20 items from a task's stored examples. | A procedural fact-sheet generator for any fluency skill: any number of items, several pages, mixed skills, answer key, no login needed. Number facts need no AI, so this is cheap. |
 
 ## Comparison
 
@@ -74,6 +96,7 @@ family or a single teacher with a class pays for full use.
 | **Duolingo Math** (Duolingo) [C23, C24] | Arithmetic to grade 8 inside the Duolingo app | Free with energy limits; Super $12.99/month | ? | **✔ ads** in free tier | ? | Strong habit loop, ad-funded |
 | **Matific** (Australia) [C31] | Activities and quizzes | Paid | Paid | ? | ✔ / ✔ | Commercial CZ/SK presence |
 | **Škola s nadhledem** (Fraus) [C39] | Practice tied to Fraus textbooks | ? | ? | ? | ✔ / ✘ | Publisher platform |
+| **Matika.in** [C46, C47] | Czech website for primary pupils, works with the Hejný method | ? | ? | ? | ✔ / ? | Igi found it better than Umíme for their children; not analysed (site unreachable from our environment) |
 | **Small CZ app-store apps** (Hravá násobilka, Počítání pro prvňáky, Matika na doma, Školáček EDU) [C40–C43] | One topic or one grade | Free to 249 Kč | ✘ class features | ✘ (no ads or no data collection stated) | ✔ / ✘ | Shows demand; one developer each |
 
 ### Free and open-source
@@ -101,6 +124,10 @@ WebSocket), per-skill mastery with an accuracy and a fluency part (`be/api/maste
 streaks and leaderboards, duels, team tug of war and a live class quiz, teacher classrooms with
 assignments and printable tests, a parent print sheet (`ParentPrintView`), AI-generated exercises
 (Gemini, with a generation quota), Czech, Slovak and English, GPLv3.
+
+**Against Igi's rules:** the leaderboards and the number of reward types go further than wanted,
+there is no donate button yet, and printing is capped at 20–30 items from stored examples. See
+[first-hand experience](#first-hand-experience-igi-december-2026).
 
 **What nobody else combines:** free and ad-free, in Czech and Slovak, fluency-first, with class
 games for teachers and printouts for parents, voice answers, and open source.

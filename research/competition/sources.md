@@ -61,6 +61,9 @@ change often; re-check before quoting them. "Vendor" means the claim comes from 
 | C42 | Matika na doma, App Store: free, CZ/EN, single developer, last update 2022 | Typical small CZ app | [App Store](https://apps.apple.com/bg/app/matika-na-doma/id1490578887) |
 | C43 | Školáček EDU, App Store CZ: 249 Kč, no ads, no in-app purchases, Czech only, math + Czech + prvouka | Paid, ad-free CZ app | [App Store](https://apps.apple.com/cz/app/%C5%A1kol%C3%A1%C4%8Dek-edu/id6752488138?l=cs) |
 
+| C46 | Doučujte.cz, "Procvičování matiky online pro 1. stupeň": lists Matika.in as working with the Hejný method | Matika.in | [doucujte.cz](https://www.doucujte.cz/materialy/procvicovani-matiky-online-pro-1-stupen/) |
+| C47 | MŠMT "Na dálku", math resources: lists Matika In (matika.in) as a Czech maths website for primary pupils | Matika.in | [nadalku.msmt.cz](https://nadalku.msmt.cz/cs/vzdelavaci-zdroje/matematika) |
+
 ## Free and open-source
 
 | Id | Source | What it supports | Link |
