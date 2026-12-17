@@ -30,7 +30,7 @@ tool alive without ads**.
    licence for families) [C32–C36]. We see it as a **neighbour more than a rival**: a teacher can
    use Umíme for topic practice and Aritmation for daily fluency. Igi used it at home and found
    it too complex for fluency (see [first-hand experience](#first-hand-experience-igi-december-2026)).
-4. **Matika.in is the closest Czech model to what Aritmation wants to be.** It is run by a
+4. **Matika.in is the nearest Czech tool in spirit (inspiration, not a template).** It is run by a
    nonprofit association (Matika.in z.s.), funded by donations and sponsors, free, covers grades
    1–9 in ten languages including Slovak, has a parent and teacher login and a print page per
    grade [C48–C50]. It is a broad practice site built on Hejný-style task environments
@@ -70,9 +70,11 @@ Igi used two Czech tools with their own children:
     virtual pets bought in a shop on the sister site zlatka.in.
   - No timer or speed measure was visible on the pages we read; it is about practice, not fluency.
 
-  What to take from it: the **funding model** (a z.s. collecting donations and small sponsors)
-  and the **print page** are exactly what Igi wants for Aritmation. What Aritmation adds:
-  measured speed, voice answers, live class games and open source.
+  Igi's stance: Matika.in is **inspiration and a reason to do things differently, not something
+  to copy**. Useful as proof that a donation-funded Czech nonprofit can run a free practice site
+  with printing. Where Aritmation deliberately differs: fluency with measured speed instead of
+  broad practice, voice answers, own progress instead of a leaderboard, no virtual shop, live
+  class games and open source.
 
 This turns into product rules for Aritmation:
 
@@ -116,7 +118,7 @@ family or a single teacher with a class pays for full use.
 | **Duolingo Math** (Duolingo) [C23, C24] | Arithmetic to grade 8 inside the Duolingo app | Free with energy limits; Super $12.99/month | ? | **✔ ads** in free tier | ? | Strong habit loop, ad-funded |
 | **Matific** (Australia) [C31] | Activities and quizzes | Paid | Paid | ? | ✔ / ✔ | Commercial CZ/SK presence |
 | **Škola s nadhledem** (Fraus) [C39] | Practice tied to Fraus textbooks | ? | ? | ? | ✔ / ✘ | Publisher platform |
-| **Matika.in** (Matika.in z.s., nonprofit) [C46–C50] | Grades 1–9 practice built on Hejný environments, games, print page per grade; no speed measure seen | Free | Free (teacher and parent login) | ✘ ads seen; virtual-pet shop on sister site; leaderboard and badges | ✔ / ✔ (10 languages) | Closest Czech model to Aritmation's: donation-funded, free, printable. Igi found it better than Umíme |
+| **Matika.in** (Matika.in z.s., nonprofit) [C46–C50] | Grades 1–9 practice built on Hejný environments, games, print page per grade; no speed measure seen | Free | Free (teacher and parent login) | ✘ ads seen; virtual-pet shop on sister site; leaderboard and badges | ✔ / ✔ (10 languages) | Inspiration, not a template: shows a donation-funded Czech nonprofit can run a free site. Igi found it better than Umíme |
 | **Small CZ app-store apps** (Hravá násobilka, Počítání pro prvňáky, Matika na doma, Školáček EDU) [C40–C43] | One topic or one grade | Free to 249 Kč | ✘ class features | ✘ (no ads or no data collection stated) | ✔ / ✘ | Shows demand; one developer each |
 
 ### Free and open-source
